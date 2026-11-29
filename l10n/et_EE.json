@@ -1,5 +1,6 @@
 { "translations": {
     "Appointment cancelled: %1$s on %2$s" : "Kohtumine on tühistatud: %1$s, %2$s",
+    "It will not take place. Reason: %1$s" : "Sündmus ei toimu. Põhjus: %1$s",
     "You are scheduled for %1$s on %2$s" : "Sinu kohtumine on lepitud kokku järgnevalt: %1$s, %2$s",
     "You are not scheduled for %1$s on %2$s" : "Sinu kohtumine pole ajastatud: %1$s, %2$s",
     "Date and location have changed. Please check whether your response still fits." : "Kohtumise kuupäev ja toimumiskoht on muutunud. Palun kontrolli, kas sinu vastus võib vajada muutmist.",
@@ -43,6 +44,7 @@
     "Please respond! We still need your answer." : "Palun vasta. Me jätkuvalt ootame sinu vastust.",
     "Your response" : "Sinu vastus",
     "Attachments" : "Manused",
+    "Reason for cancellation: %1$s" : "Tühistamise põhjus: %1$s",
     "_%n attending_::_%n attending_" : ["%n on osalemas%n","%n on osalemas"],
     "_%n declined_::_%n declined_" : ["%n keeldus osalemast","%n keeldusid osalemast"],
     "_%n maybe_::_%n maybe_" : ["%n osaleb võib-olla","%n osalevad võib-olla"],
@@ -279,6 +281,8 @@
     "End date" : "Lõpukuupäev",
     "Export options" : "Eksportimise valikud",
     "Exporting …" : "Ekspordin...",
+    "Personal calendar" : "Isiklik kalender",
+    "Organizer calendar" : "Korraldaja kalender",
     "Subscribe to your appointments in external calendar apps like Google Calendar, Apple Calendar, or Thunderbird." : "Telli oma kohtumised välisesse rakendusse nagu Google Calendar, Apple Calendar või Thunderbird.",
     "Subscription URL" : "Tellimuse võrguaadress",
     "Copy URL" : "Kopeeri võrguaadress",
