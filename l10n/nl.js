@@ -357,6 +357,7 @@ OC.L10N.register(
     "organizers" : "organisatoren",
     "location" : "locatie",
     "category" : "categorie",
-    "Guests" : "Gasten"
+    "Guests" : "Gasten",
+    "All groups" : "Alle groepen"
 },
 "nplurals=2; plural=(n != 1);");

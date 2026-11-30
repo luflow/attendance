@@ -355,6 +355,7 @@
     "organizers" : "organisatoren",
     "location" : "locatie",
     "category" : "categorie",
-    "Guests" : "Gasten"
+    "Guests" : "Gasten",
+    "All groups" : "Alle groepen"
 },"pluralForm" :"nplurals=2; plural=(n != 1);"
 }
