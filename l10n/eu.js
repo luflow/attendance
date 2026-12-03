@@ -153,6 +153,7 @@ OC.L10N.register(
     "Close" : "Itxi",
     "Continue" : "Jarraitu",
     "Never" : "Inoiz ez",
+    "Guest" : "Gonbidatua",
     "Permissions" : "Baimenak",
     "Privacy" : "Pribatutasuna",
     "Settings saved" : "Ezarpenak gordeta",

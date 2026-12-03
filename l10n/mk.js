@@ -127,6 +127,7 @@ OC.L10N.register(
     "Insert link" : "Вметни линк",
     "Dismiss" : "Отфрли",
     "Move {name} up" : "Помести {name} горе",
+    "Move {name} down" : "Помести {name} доле",
     "Comments" : "Коментари",
     "Welcome" : "Добредојде",
     "Categories" : "Категории",

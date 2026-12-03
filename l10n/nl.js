@@ -333,6 +333,7 @@ OC.L10N.register(
     "Search people" : "Zoek mensen",
     "Grouping" : "Groepering",
     "Grouped" : "Gegroepeerd",
+    "Detail" : "Detail",
     "Compact" : "Compact",
     "Columns" : "Kolommen",
     "Period" : "Duur",
