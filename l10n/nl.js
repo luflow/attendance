@@ -339,6 +339,7 @@ OC.L10N.register(
     "Period" : "Duur",
     "Year" : "Jaar",
     "Custom" : "Aangepast",
+    "Range" : "Bereik",
     "Teams" : "Teams",
     "Filter" : "Filter",
     "Highlights" : "Hoogtepunten",
