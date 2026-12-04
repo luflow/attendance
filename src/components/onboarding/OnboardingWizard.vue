@@ -194,6 +194,23 @@
 						{{ t('attendance', 'Enable push notifications') }}
 					</NcCheckboxRadioSwitch>
 				</template>
+
+				<!-- Newsletter -->
+				<template v-else-if="currentStep.id === 'newsletter'">
+					<NcButton variant="primary"
+						:href="NEWSLETTER_URL"
+						target="_blank"
+						rel="noopener"
+						data-test="onboarding-newsletter">
+						<template #icon>
+							<OpenInNewIcon :size="20" />
+						</template>
+						{{ t('attendance', 'Subscribe to the newsletter') }}
+					</NcButton>
+					<p class="onboarding__hint">
+						{{ t('attendance', 'Signing up happens on anwesenheit.app. Attendance sends nothing there.') }}
+					</p>
+				</template>
 			</div>
 		</div>
 
@@ -253,6 +270,7 @@ import GroupSelect from '../common/GroupSelect.vue'
 import LoadingState from '../common/LoadingState.vue'
 import { toGroupObjects } from '../../utils/groups.js'
 import { MOBILE_APP_STORES } from '../../utils/mobileApp.js'
+import { NEWSLETTER_URL } from '../../utils/newsletter.js'
 import { AUDIT_VISIBILITIES, emptyPermissionState, PERMISSION_ROWS, permissionPayload, REMINDER_TARGETS } from '../../utils/permissions.js'
 
 const props = defineProps({
@@ -352,10 +370,15 @@ const STEPS = [
 		lead: t('attendance', 'Attendance has a mobile app for iOS and Android. It is the difference between people replying and people meaning to reply.'),
 		extra: () => ({
 			pushEnabled: pushEnabled.value,
-			// Last step — from here admins get the "create your first appointment"
-			// prompt that creators without admin rights see from the start.
+			// Last step with settings — from here admins get the "create your first
+			// appointment" prompt that creators without admin rights see from the start.
 			onboardingCompleted: true,
 		}),
+	},
+	{
+		id: 'newsletter',
+		label: t('attendance', 'Newsletter'),
+		lead: t('attendance', 'New features land in Attendance regularly. The newsletter tells you about them by email, and you can unsubscribe at any time.'),
 	},
 ]
 

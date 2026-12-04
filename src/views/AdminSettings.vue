@@ -818,6 +818,24 @@
 					{{ t('attendance', 'This applies to the whole server, not only to Attendance. The address is removed from the menu on a profile picture, the contacts menu and the account search. Profile pages and synced address books still show it.') }}
 				</p>
 			</NcSettingsSection>
+
+			<NcSettingsSection id="newsletter"
+				:name="t('attendance', 'Newsletter')"
+				:description="t('attendance', 'New features land in Attendance regularly. The newsletter tells you about them by email, and you can unsubscribe at any time.')">
+				<NcButton variant="secondary"
+					:href="NEWSLETTER_URL"
+					target="_blank"
+					rel="noopener"
+					data-test="button-newsletter">
+					<template #icon>
+						<OpenInNew :size="20" />
+					</template>
+					{{ t('attendance', 'Subscribe to the newsletter') }}
+				</NcButton>
+				<p class="hint-text">
+					{{ t('attendance', 'Signing up happens on anwesenheit.app. Attendance sends nothing there.') }}
+				</p>
+			</NcSettingsSection>
 		</template>
 
 		<!-- Writes the same settings this page shows, so reload when it saved -->
@@ -867,6 +885,7 @@ import { copyToClipboard } from '../utils/clipboard.js'
 import { appointmentStart, formatDate, formatDateTimeMedium, formatStart } from '../utils/datetime.js'
 import { toGroupObjects } from '../utils/groups.js'
 import { MOBILE_APP_STORES } from '../utils/mobileApp.js'
+import { NEWSLETTER_URL } from '../utils/newsletter.js'
 import { AUDIT_VISIBILITIES, permissionGroups as buildPermissionGroups, emptyPermissionState, PERMISSION_NAMES, PERMISSION_ROWS, REMINDER_TARGETS, RESPONSE_SUMMARY_GROUP_MODES, RESPONSE_SUMMARY_TEAM_MODES } from '../utils/permissions.js'
 
 const navSections = [
@@ -886,6 +905,7 @@ const navSections = [
 	{ id: 'mobile-apps', label: t('attendance', 'Mobile apps') },
 	{ id: 'guests', label: t('attendance', 'Guest invitation') },
 	{ id: 'privacy', label: t('attendance', 'Privacy') },
+	{ id: 'newsletter', label: t('attendance', 'Newsletter') },
 ]
 
 // Anchor plus label for a SectionLink, taken from the nav so a link can never
