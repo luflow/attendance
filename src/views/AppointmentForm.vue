@@ -425,6 +425,31 @@
 				</NcCheckboxRadioSwitch>
 			</div>
 
+			<div v-if="publishingAvailable" class="form-section">
+				<h3>{{ t("attendance", "Website") }}</h3>
+				<!-- TRANSLATORS: Hint under the switch that lists an appointment on the organization's public website. "Description" refers to the appointment's normal description field above. -->
+				<p class="hint-text">
+					{{
+						t(
+							"attendance",
+							"Lists name, time, location and category on your public website. Responses and the description stay internal.",
+						)
+					}}
+				</p>
+				<NcCheckboxRadioSwitch
+					v-model="isPublic"
+					data-test="checkbox-is-public">
+					{{ t("attendance", "Show on the website") }}
+				</NcCheckboxRadioSwitch>
+				<NcTextArea
+					v-if="isPublic"
+					v-model="publicDescription"
+					:label="t('attendance', 'Text for the website (optional)')"
+					:placeholder="t('attendance', 'For example: Free entry, donations welcome\u00A0…')"
+					resize="vertical"
+					data-test="input-public-description" />
+			</div>
+
 			<div class="form-section">
 				<h3>{{ t("attendance", "Restrict access") }}</h3>
 				<p class="hint-text">
@@ -554,6 +579,7 @@ import {
 	NcLoadingIcon,
 	NcNoteCard,
 	NcSelect,
+	NcTextArea,
 	NcTextField,
 } from '@nextcloud/vue'
 import { addDays, startOfDay } from 'date-fns'
@@ -729,6 +755,9 @@ const initialOrganizerIds = ref(null)
 
 const sendNotification = ref(false)
 const createTalkRoom = ref(false)
+const publishingAvailable = computed(() => capabilities.publicEvents === true && permissions.canPublishAppointments === true)
+const isPublic = ref(false)
+const publicDescription = ref('')
 // A new appointment starts on whatever the instance offers; editing an existing
 // one loads its own answer, and saving always writes one either way.
 const allowMaybe = ref(capabilities.allowMaybeDefault !== false)
@@ -759,6 +788,7 @@ const categoryTemplate = computed(() => {
 		waitlistEnabled: template?.waitlistEnabled ?? null,
 		allowMaybe: template?.allowMaybe ?? null,
 		sendNotification: template?.sendNotification ?? null,
+		isPublic: template?.isPublic ?? null,
 		audience: toAudienceItems(template),
 	}
 })
@@ -827,6 +857,9 @@ function onCategoryChange(categoryId) {
 	if (notificationOffered.value && follows(sendNotification.value, previous.sendNotification === true, !sendNotification.value)) {
 		sendNotification.value = next.sendNotification === true
 	}
+	if (publishingAvailable.value && follows(isPublic.value, previous.isPublic === true, !isPublic.value)) {
+		isPublic.value = next.isPublic === true
+	}
 }
 
 // What "Apply template" would change: only fields the template sets and the form offers.
@@ -841,6 +874,7 @@ const templateDiffers = computed(() => {
 			&& (attendanceLimit.value !== t_.maxAttendees || (t_.waitlistEnabled !== null && waitlistEnabled.value !== t_.waitlistEnabled)))
 		|| (responseOptionsAvailable.value && !hasAttendanceLimit.value && t_.allowMaybe !== null && allowMaybe.value !== t_.allowMaybe)
 		|| (notificationOffered.value && t_.sendNotification !== null && sendNotification.value !== t_.sendNotification)
+		|| (publishingAvailable.value && t_.isPublic !== null && isPublic.value !== t_.isPublic)
 })
 
 function applyTemplate() {
@@ -869,6 +903,9 @@ function applyTemplate() {
 	}
 	if (notificationOffered.value && t_.sendNotification !== null) {
 		sendNotification.value = t_.sendNotification
+	}
+	if (publishingAvailable.value && t_.isPublic !== null) {
+		isPublic.value = t_.isPublic
 	}
 }
 const trackingGroups = ref([])
@@ -1184,6 +1221,8 @@ async function loadAppointment() {
 		allowMaybe.value = appointment.allowMaybe !== false
 		maxAttendeesInput.value = appointment.maxAttendees ? String(appointment.maxAttendees) : ''
 		waitlistEnabled.value = appointment.waitlistEnabled !== false
+		isPublic.value = appointment.isPublic === true
+		publicDescription.value = appointment.publicDescription ?? ''
 
 		// Load notification preference for copy mode
 		if (props.mode === 'copy') {
@@ -1402,6 +1441,13 @@ function removeAttachment(fileId) {
 
 const attachmentFileIds = computed(() => attachments.value.map((a) => a.fileId))
 
+// Left out without the switch on screen: the server keeps what is stored then.
+function publicationPayload() {
+	return publishingAvailable.value
+		? { isPublic: isPublic.value, publicDescription: publicDescription.value }
+		: {}
+}
+
 // Everything the user can change, as one comparable value. Selections are
 // sorted so that removing an entry and adding it back counts as unchanged.
 const formSnapshot = computed(() => JSON.stringify({
@@ -1424,6 +1470,8 @@ const formSnapshot = computed(() => JSON.stringify({
 	allowMaybe: allowMaybe.value,
 	maxAttendees: maxAttendeesInput.value,
 	waitlistEnabled: waitlistEnabled.value,
+	isPublic: isPublic.value,
+	publicDescription: publicDescription.value,
 	attachments: attachmentFileIds.value,
 	calendarReference: calendarReference.value,
 	recurrence: recurrenceOccurrences.value,
@@ -1552,6 +1600,7 @@ async function handleRecurringCreate() {
 				allowMaybe: allowMaybe.value,
 				maxAttendees: attendanceLimit.value,
 				waitlistEnabled: waitlistEnabled.value,
+				...publicationPayload(),
 			}
 			if (formData.categoryId) {
 				item.categoryId = formData.categoryId
@@ -1689,6 +1738,7 @@ async function saveAppointment(scope = 'single') {
 				allowMaybe: allowMaybe.value,
 				maxAttendees: attendanceLimit.value,
 				waitlistEnabled: waitlistEnabled.value,
+				...publicationPayload(),
 				scope,
 			}
 			const organizersChanged = initialOrganizerIds.value === null
@@ -1725,6 +1775,7 @@ async function saveAppointment(scope = 'single') {
 				allowMaybe: allowMaybe.value,
 				maxAttendees: attendanceLimit.value,
 				waitlistEnabled: waitlistEnabled.value,
+				...publicationPayload(),
 				calendarUri: calendarReference.value.calendarUri,
 				calendarEventUid: calendarReference.value.calendarEventUid,
 				attachments: attachmentFileIds.value,

@@ -148,6 +148,7 @@
 				:category="editingCategory"
 				:saving="savingCategoryEdit"
 				:instanceAllowsMaybe="allowMaybe"
+				:publicEventsEnabled="publicEventsEnabled"
 				@close="cancelEditingCategory"
 				@save="saveEditingCategory" />
 
@@ -492,6 +493,56 @@
 							<!-- TRANSLATORS: Describes the manual "Sync upcoming appointments now" button above — same calendar-sync feature as "Create calendar events for appointments" further up, use the same word for a synced calendar entry. -->
 							{{ t('attendance', 'Creates or updates the calendar events for all upcoming appointments. This also runs automatically when you enable the feature or change the calendar.') }}
 						</p>
+					</div>
+				</template>
+			</NcSettingsSection>
+
+			<!-- TRANSLATORS: Admin settings section title. The section publishes chosen appointments on the organization's own public website (a choir's or club's homepage). -->
+			<NcSettingsSection id="website"
+				:name="t('attendance', 'Website')"
+				:description="t('attendance', 'List appointments on your public website, readable without a login. Only appointments switched to “Show on the website” appear — with name, time, location, category and the text written for the website, never responses or the description.')">
+				<NcCheckboxRadioSwitch v-model="publicEventsEnabled"
+					type="switch"
+					data-test="switch-public-events-enabled">
+					{{ t('attendance', 'Provide appointments for the website') }}
+				</NcCheckboxRadioSwitch>
+
+				<template v-if="publicEventsEnabled">
+					<div class="subsection">
+						<h4>{{ t('attendance', 'Embed on your website') }}</h4>
+						<p class="hint-text">
+							{{ t('attendance', 'Paste this snippet where the list should appear. It shows the upcoming appointments in the fonts and colors of your page.') }}
+						</p>
+						<div class="copy-row">
+							<pre class="copy-row__value" data-test="public-events-snippet">{{ publicEventsSnippet }}</pre>
+							<NcButton variant="secondary"
+								data-test="button-copy-public-events-snippet"
+								@click="copyPublicEventsSnippet">
+								<template #icon>
+									<ContentCopy :size="20" />
+								</template>
+								{{ t('attendance', 'Copy') }}
+							</NcButton>
+						</div>
+					</div>
+
+					<div v-for="feed in publicEventsFeeds" :key="feed.id" class="subsection">
+						<h4>{{ feed.title }}</h4>
+						<p class="hint-text">
+							{{ feed.hint }}
+						</p>
+						<div class="copy-row">
+							<code class="copy-row__value" :data-test="`public-events-${feed.id}-url`">{{ feed.url }}</code>
+							<NcButton variant="secondary"
+								:aria-label="t('attendance', 'Copy URL')"
+								:data-test="`button-copy-public-events-${feed.id}-url`"
+								@click="copyStoreUrl(feed.url)">
+								<template #icon>
+									<ContentCopy :size="20" />
+								</template>
+								{{ t('attendance', 'Copy') }}
+							</NcButton>
+						</div>
 					</div>
 				</template>
 			</NcSettingsSection>
@@ -878,6 +929,7 @@ const navSections = [
 	{ id: 'reminders', label: t('attendance', 'Appointment reminders') },
 	{ id: 'calendar-sync', label: t('attendance', 'Calendar sync') },
 	{ id: 'org-calendar', label: t('attendance', 'Organization calendar') },
+	{ id: 'website', label: t('attendance', 'Website') },
 	{ id: 'vacation-calendar', label: t('attendance', 'Vacation calendar') },
 	{ id: 'audit-log', label: t('attendance', 'Audit log') },
 	{ id: 'scheduling', label: t('attendance', 'Scheduling') },
@@ -1030,6 +1082,8 @@ const auditLogVisibility = ref('managers')
 const pushEnabled = ref(true)
 const mobileAppBannerEnabled = ref(true)
 const bookingEnabled = ref(false)
+const publicEventsEnabled = ref(false)
+const publicEventsUrls = ref({ json: '', ics: '', script: '' })
 const allowMaybe = ref(true)
 const commentRequiredForDecline = ref(false)
 const hideAccountEmail = ref(false)
@@ -1092,6 +1146,32 @@ function setNotificationEmailHintDismissed(dismissed) {
 }
 const guestsAppStoreUrl = 'https://apps.nextcloud.com/apps/guests'
 const guestsWhitelistOccCommand = 'occ config:app:set guests whitelist --value=$(occ config:app:get guests whitelist),attendance'
+
+// \x3C is "<": a literal closing script tag would end this SFC block.
+const publicEventsSnippet = computed(() => `<div class="attendance-events" data-feed="${publicEventsUrls.value.json}"></div>
+<script src="${publicEventsUrls.value.script}" defer>\x3C/script>`)
+
+const publicEventsFeeds = computed(() => [
+	{
+		id: 'ics',
+		title: t('attendance', 'Calendar subscription'),
+		hint: t('attendance', 'For calendar apps and website plugins that read iCal.'),
+		url: publicEventsUrls.value.ics,
+	},
+	{
+		id: 'json',
+		title: t('attendance', 'Data for your own design'),
+		hint: t('attendance', 'The same appointments as JSON, for websites that build the list themselves.'),
+		url: publicEventsUrls.value.json,
+	},
+])
+
+function copyPublicEventsSnippet() {
+	return copyToClipboard(publicEventsSnippet.value, {
+		successMessage: window.t('attendance', 'Snippet copied'),
+		errorMessage: window.t('attendance', 'Failed to copy snippet'),
+	})
+}
 
 const schedulingSectionDescription = computed(() => {
 	// TRANSLATORS: Describes what the "Scheduling" switch below does — it's a capability being toggled on/off for managers ("this becomes possible"), not an instruction telling managers what to do.
@@ -1283,6 +1363,7 @@ autoSave(
 	() => ({ mobileAppBannerEnabled: mobileAppBannerEnabled.value }),
 )
 autoSave(bookingEnabled, 'bookingEnabled', () => ({ bookingEnabled: bookingEnabled.value }))
+autoSave(publicEventsEnabled, 'publicEvents', () => ({ publicEvents: { enabled: publicEventsEnabled.value } }))
 autoSave(allowMaybe, 'allowMaybe', () => ({ allowMaybe: allowMaybe.value }))
 autoSave(
 	commentRequiredForDecline,
@@ -1398,6 +1479,10 @@ async function loadSettings() {
 
 		// Load planning / booking setting (opt-in, defaults off)
 		bookingEnabled.value = config.bookingEnabled === true
+		publicEventsEnabled.value = config.publicEvents?.enabled === true
+		if (config.publicEvents?.urls) {
+			publicEventsUrls.value = config.publicEvents.urls
+		}
 		allowMaybe.value = config.allowMaybe !== false
 		commentRequiredForDecline.value = config.commentRequiredForDecline === true
 		hideAccountEmail.value = config.hideAccountEmail === true
@@ -1818,6 +1903,27 @@ onMounted(async () => {
 	display: flex;
 	align-items: center;
 	gap: 8px;
+}
+
+.copy-row {
+	display: flex;
+	align-items: flex-start;
+	gap: 8px;
+	flex-wrap: wrap;
+}
+
+.copy-row__value {
+	flex: 1 1 300px;
+	margin: 0;
+	padding: 8px 12px;
+	background-color: var(--color-background-dark);
+	border: 1px solid var(--color-border);
+	border-radius: var(--border-radius);
+	font-family: monospace;
+	font-size: 12px;
+	white-space: pre-wrap;
+	word-break: break-all;
+	user-select: all;
 }
 
 .mobile-app-links {

@@ -1,0 +1,70 @@
+/* :where() keeps these at zero specificity, so any rule of the website wins. */
+:where(.attendance-events__list) {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+
+:where(.attendance-events__item) {
+	display: flex;
+	gap: 1em;
+	padding: 0.75em 0;
+	border-bottom: 1px solid rgb(127 127 127 / 25%);
+}
+
+:where(.attendance-events__date) {
+	flex: 0 0 3.5em;
+	text-align: center;
+	line-height: 1.15;
+}
+
+:where(.attendance-events__day) {
+	display: block;
+	font-size: 1.6em;
+	font-weight: 700;
+}
+
+:where(.attendance-events__month) {
+	display: block;
+	font-size: 0.85em;
+	text-transform: uppercase;
+}
+
+:where(.attendance-events__body) {
+	flex: 1 1 auto;
+	min-width: 0;
+}
+
+:where(.attendance-events__title) {
+	margin: 0 0 0.25em;
+	font-size: 1.15em;
+}
+
+:where(.attendance-events__when, .attendance-events__where, .attendance-events__category, .attendance-events__description) {
+	margin: 0 0 0.25em;
+}
+
+:where(.attendance-events__category) {
+	font-size: 0.9em;
+	opacity: 0.75;
+}
+
+:where(.attendance-events__description) {
+	white-space: pre-line;
+}
+
+:where(.attendance-events__badge) {
+	display: inline-block;
+	margin-inline-start: 0.25em;
+	padding: 0.1em 0.5em;
+	border-radius: 1em;
+	background: #c62828;
+	color: #fff;
+	font-size: 0.75em;
+	font-weight: 600;
+	vertical-align: middle;
+}
+
+:where(.attendance-events__item--cancelled .attendance-events__name, .attendance-events__item--cancelled .attendance-events__when) {
+	text-decoration: line-through;
+}

@@ -26,6 +26,14 @@ export const PERMISSION_ROWS = {
 		implication: t('attendance', 'Users who can manage appointments always see all appointments.'),
 		warningWhenAll: t('attendance', 'Every user can see every appointment.'),
 	},
+	publish_appointments: {
+		group: 'appointments',
+		title: t('attendance', 'May show appointments on the website'),
+		hint: t('attendance', 'Put appointments they can edit on the public website, or take them off again.'),
+		// TRANSLATORS: Note under a permission. {section} becomes a link to the "Website" settings section, where the admin switches the public website feed on.
+		implication: t('attendance', 'Has an effect only while the {section} feed is switched on.'),
+		implicationSection: 'website',
+	},
 	see_team_vacations: {
 		group: 'vacation',
 		title: t('attendance', 'May see everyone\'s vacation'),

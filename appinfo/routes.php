@@ -123,6 +123,10 @@ return [
 		['name' => 'ical#regenerateToken', 'url' => '/api/ical/token/regenerate', 'verb' => 'POST'],
 		['name' => 'ical#feed', 'url' => '/ical/{token}.ics', 'verb' => 'GET'],
 
+		// Public website feed: the appointments organizers released, no login
+		['name' => 'public_events#index', 'url' => '/public/events.json', 'verb' => 'GET'],
+		['name' => 'public_events#ics', 'url' => '/public/events.ics', 'verb' => 'GET'],
+
 		// Calendar integration (for importing events)
 		['name' => 'calendar#isAvailable', 'url' => '/api/calendar/available', 'verb' => 'GET'],
 		['name' => 'calendar#getCalendars', 'url' => '/api/calendar/calendars', 'verb' => 'GET'],

@@ -481,6 +481,18 @@ class ConfigService {
 	}
 
 	/**
+	 * Whether the public website feed answers. Off by default: it is the one
+	 * place the app hands out appointments without a login.
+	 */
+	public function isPublicEventsEnabled(): bool {
+		return $this->appConfig->getValueBool(self::APP_ID, 'public_events_enabled', false);
+	}
+
+	public function setPublicEventsEnabled(bool $enabled): void {
+		$this->appConfig->setValueBool(self::APP_ID, 'public_events_enabled', $enabled);
+	}
+
+	/**
 	 * Whether appointments offer "Maybe" as an answer. A per-appointment
 	 * override wins; this is what an appointment without one follows.
 	 *

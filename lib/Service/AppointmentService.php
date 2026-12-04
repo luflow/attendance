@@ -139,6 +139,8 @@ class AppointmentService {
 		?int $maxAttendees = null,
 		bool $waitlistEnabled = true,
 		bool $isAllDay = false,
+		bool $isPublic = false,
+		?string $publicDescription = null,
 	): Appointment {
 		$this->validateDateRange($startDatetime, $endDatetime);
 
@@ -180,6 +182,8 @@ class AppointmentService {
 		$appointment->setMaxAttendees($this->normalizeAttendeeLimit($maxAttendees));
 		$appointment->setWaitlistEnabled($waitlistEnabled);
 		$appointment->setResponseDeadline($deadlineFormatted);
+		$this->assertCanChangePublication([$appointment], $isPublic, $publicDescription, $createdBy);
+		$this->applyPublication($appointment, $isPublic, $publicDescription);
 		// The creator freely chooses the initial organizer list; when the client
 		// sends nothing, the creator becomes the sole organizer.
 		$requestedOrganizers = $organizers ?? [$createdBy];
@@ -353,10 +357,13 @@ class AppointmentService {
 		?int $maxAttendees = null,
 		?bool $waitlistEnabled = null,
 		?bool $isAllDay = null,
+		?bool $isPublic = null,
+		?string $publicDescription = null,
 	): Appointment {
 		$appointment = $this->appointmentMapper->find($id);
 
 		$this->validateDateRange($startDatetime, $endDatetime);
+		$this->assertCanChangePublication([$appointment], $isPublic, $publicDescription, $userId);
 
 		$before = clone $appointment;
 
@@ -418,6 +425,7 @@ class AppointmentService {
 		if ($waitlistEnabled !== null) {
 			$appointment->setWaitlistEnabled($waitlistEnabled);
 		}
+		$this->applyPublication($appointment, $isPublic, $publicDescription);
 
 		$updated = $this->appointmentMapper->update($appointment);
 
@@ -543,6 +551,42 @@ class AppointmentService {
 	}
 
 	/**
+	 * Putting an appointment on the website, taking it off or rewording what
+	 * it says there needs the publish permission; leaving both alone does not.
+	 *
+	 * @param array<Appointment> $appointments Every appointment the edit reaches
+	 * @throws \InvalidArgumentException
+	 */
+	private function assertCanChangePublication(array $appointments, ?bool $isPublic, ?string $publicDescription, string $actorId): void {
+		if (($isPublic === null && $publicDescription === null)
+			|| $this->permissionService->canPublishAppointments($actorId)) {
+			return;
+		}
+		$description = self::normalizePublicDescription($publicDescription);
+		foreach ($appointments as $appointment) {
+			if (($isPublic !== null && $isPublic !== $appointment->isPublic())
+				|| ($publicDescription !== null && $description !== $appointment->getPublicDescription())) {
+				throw new \InvalidArgumentException('Insufficient permissions to publish appointments');
+			}
+		}
+	}
+
+	/** Null leaves a field alone, as for the other fields older clients do not know. */
+	private function applyPublication(Appointment $appointment, ?bool $isPublic, ?string $publicDescription): void {
+		if ($isPublic !== null) {
+			$appointment->setIsPublic($isPublic);
+		}
+		if ($publicDescription !== null) {
+			$appointment->setPublicDescription(self::normalizePublicDescription($publicDescription));
+		}
+	}
+
+	private static function normalizePublicDescription(?string $description): ?string {
+		$trimmed = trim($description ?? '');
+		return $trimmed !== '' ? $trimmed : null;
+	}
+
+	/**
 	 * A category id that no longer exists (deleted between page load and
 	 * submit) is dropped rather than rejected — same leniency as an unknown
 	 * organizer.
@@ -634,6 +678,10 @@ class AppointmentService {
 		}
 		if ($before->getCategoryId() !== $after->getCategoryId()) {
 			$fields[] = 'category';
+		}
+		if ($before->isPublic() !== $after->isPublic()
+			|| $before->getPublicDescription() !== $after->getPublicDescription()) {
+			$fields[] = 'website';
 		}
 
 		return $fields;
@@ -829,6 +877,8 @@ class AppointmentService {
 	 * @param ?int $maxAttendees Attendance limit, applied identically to every affected sibling; null clears it
 	 * @param ?bool $waitlistEnabled Whether a full sibling offers a waitlist; null leaves it alone
 	 * @param ?bool $isAllDay Whether the siblings are whole days; null keeps it unless the times move
+	 * @param ?bool $isPublic Whether the siblings are on the public website feed; null leaves it alone
+	 * @param ?string $publicDescription What the website shows instead of the description; null leaves it alone, empty clears it
 	 * @return list<Appointment> Updated appointments
 	 */
 	public function updateSeriesAppointments(
@@ -851,6 +901,8 @@ class AppointmentService {
 		?int $maxAttendees = null,
 		?bool $waitlistEnabled = null,
 		?bool $isAllDay = null,
+		?bool $isPublic = null,
+		?string $publicDescription = null,
 	): array {
 		$deadlineUpdate ??= DeadlineUpdate::unchanged();
 		$reference = $this->appointmentMapper->find($referenceId);
@@ -865,6 +917,7 @@ class AppointmentService {
 				$userId, $visibleUsers, $visibleGroups, $visibleTeams,
 				$deadlineUpdate, $organizers, $location, $categoryId, $createTalkRoom,
 				$allowMaybe, $maxAttendees, $waitlistEnabled, $isAllDay,
+				$isPublic, $publicDescription,
 			);
 			return [$updated];
 		}
@@ -877,6 +930,7 @@ class AppointmentService {
 				$userId, $visibleUsers, $visibleGroups, $visibleTeams,
 				$deadlineUpdate, $organizers, $location, $categoryId, $createTalkRoom,
 				$allowMaybe, $maxAttendees, $waitlistEnabled, $isAllDay,
+				$isPublic, $publicDescription,
 			);
 			return [$updated];
 		}
@@ -900,6 +954,7 @@ class AppointmentService {
 		$normalizedOrganizers = $organizers === null ? null : $this->normalizeOrganizers($organizers);
 
 		$this->assertCanManageSiblings($siblings, $userId, $actorIsManager);
+		$this->assertCanChangePublication($siblings, $isPublic, $publicDescription, $userId);
 
 		$this->validateDateRange($startDatetime, $endDatetime);
 
@@ -942,6 +997,7 @@ class AppointmentService {
 			if ($waitlistEnabled !== null) {
 				$sibling->setWaitlistEnabled($waitlistEnabled);
 			}
+			$this->applyPublication($sibling, $isPublic, $publicDescription);
 
 			// Apply time deltas
 			$siblingStart = new \DateTime($sibling->getStartDatetime(), new \DateTimeZone('UTC'));

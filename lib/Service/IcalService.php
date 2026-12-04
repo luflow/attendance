@@ -249,6 +249,36 @@ class IcalService {
 		return $this->foldIcalContent($output);
 	}
 
+	/**
+	 * The website calendar: only what organizers released, described only by
+	 * the public description, and without a link into the app.
+	 *
+	 * @param list<Appointment> $appointments
+	 */
+	public function generatePublicFeed(array $appointments, IL10N $l): string {
+		$domain = $this->uidDomain();
+		$output = $this->calendarHeader($l->t('Appointments') . ' – ' . $this->instanceName());
+
+		foreach ($appointments as $appointment) {
+			$summary = $appointment->isCancelled()
+				? $l->t('Cancelled') . ': ' . $appointment->getName()
+				: $appointment->getName();
+			$output .= $this->renderVEvent(
+				$appointment,
+				'attendance-public-' . $appointment->getId() . '@' . $domain,
+				$summary,
+				$appointment->getPublicDescription() ?? '',
+				[],
+				'OPAQUE',
+				linkToApp: false,
+			);
+		}
+
+		$output .= "END:VCALENDAR\r\n";
+
+		return $this->foldIcalContent($output);
+	}
+
 	public function getFeedUrl(IcalToken $token): string {
 		return $this->urlGenerator->linkToRouteAbsolute('attendance.ical.feed', [
 			'token' => $token->getToken()
@@ -504,6 +534,7 @@ class IcalService {
 		string $transp,
 		array $attachmentUrls = [],
 		array $alarmTriggers = [],
+		bool $linkToApp = true,
 	): string {
 		$utc = new \DateTimeZone('UTC');
 		$startDt = new \DateTime($appointment->getStartDatetime(), $utc);
@@ -548,7 +579,9 @@ class IcalService {
 		if ($categoryName !== null) {
 			$output .= 'CATEGORIES:' . self::escapeIcalText($categoryName) . "\r\n";
 		}
-		$output .= 'URL:' . $this->getAppointmentUrl($appointment->getId()) . "\r\n";
+		if ($linkToApp) {
+			$output .= 'URL:' . $this->getAppointmentUrl($appointment->getId()) . "\r\n";
+		}
 		$output .= 'STATUS:' . ($appointment->isCancelled() ? 'CANCELLED' : 'CONFIRMED') . "\r\n";
 		$output .= 'TRANSP:' . $transp . "\r\n";
 

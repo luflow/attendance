@@ -66,6 +66,9 @@ use OCP\AppFramework\Db\Entity;
  * @method bool getWaitlistEnabled()
  * @method void setWaitlistEnabled(bool $waitlistEnabled)
  * @method void setAllDay(bool $allDay)
+ * @method void setIsPublic(bool $isPublic)
+ * @method string|null getPublicDescription()
+ * @method void setPublicDescription(?string $publicDescription)
  */
 class Appointment extends Entity implements JsonSerializable {
 	use DatetimeFormatTrait;
@@ -99,6 +102,8 @@ class Appointment extends Entity implements JsonSerializable {
 	protected ?int $maxAttendees = null;
 	protected ?bool $waitlistEnabled = true;
 	protected ?bool $allDay = false;
+	protected ?bool $isPublic = false;
+	protected ?string $publicDescription = null;
 
 	public function __construct() {
 		$this->addType('id', 'integer');
@@ -132,6 +137,8 @@ class Appointment extends Entity implements JsonSerializable {
 		$this->addType('maxAttendees', 'integer');
 		$this->addType('waitlistEnabled', 'boolean');
 		$this->addType('allDay', 'boolean');
+		$this->addType('isPublic', 'boolean');
+		$this->addType('publicDescription', 'string');
 	}
 
 	#[\Override]
@@ -170,6 +177,8 @@ class Appointment extends Entity implements JsonSerializable {
 			'maxAttendees' => $this->getMaxAttendees(),
 			'waitlistEnabled' => $this->getWaitlistEnabled(),
 			'isAllDay' => $this->isAllDay(),
+			'isPublic' => $this->isPublic(),
+			'publicDescription' => $this->getPublicDescription(),
 		];
 	}
 
@@ -224,6 +233,11 @@ class Appointment extends Entity implements JsonSerializable {
 
 	public function isAllDay(): bool {
 		return (bool)$this->allDay;
+	}
+
+	/** Released for the public website feed. */
+	public function isPublic(): bool {
+		return (bool)$this->isPublic;
 	}
 
 	/**

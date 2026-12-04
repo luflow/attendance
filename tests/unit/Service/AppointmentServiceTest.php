@@ -2883,4 +2883,173 @@ class AppointmentServiceTest extends TestCase {
 			'organizer of one appointment' => [false, true, true],
 		];
 	}
+
+	private function insertReturnsTheAppointment(): void {
+		$this->appointmentMapper->method('insert')->willReturnCallback(function (Appointment $appointment) {
+			$appointment->setId(1);
+			return $appointment;
+		});
+	}
+
+	private function publishedAppointment(): Appointment {
+		$appointment = new Appointment();
+		$appointment->setId(3);
+		$appointment->setName('Concert');
+		$appointment->setDescription('Bring your sheet music');
+		$appointment->setStartDatetime('2026-01-01 10:00:00');
+		$appointment->setEndDatetime('2026-01-01 11:00:00');
+		$appointment->setIsPublic(true);
+		$appointment->setPublicDescription('Free entry');
+		return $appointment;
+	}
+
+	private function updatePublication(?bool $isPublic, ?string $publicDescription): Appointment {
+		return $this->service->updateAppointment(
+			3, 'Concert', 'Bring your sheet music', '2026-01-01T10:00:00Z', '2026-01-01T11:00:00Z', 'alice',
+			isPublic: $isPublic,
+			publicDescription: $publicDescription,
+		);
+	}
+
+	public function testCreateAppointmentPublishesForACreatorWithThePermission(): void {
+		$this->permissionService->method('canPublishAppointments')->with('alice')->willReturn(true);
+		$this->insertReturnsTheAppointment();
+
+		$created = $this->service->createAppointment(
+			'Concert', '', '2026-01-01T10:00:00Z', '2026-01-01T11:00:00Z', 'alice',
+			isPublic: true,
+			publicDescription: "  Free entry\n",
+		);
+
+		$this->assertTrue($created->isPublic());
+		$this->assertSame('Free entry', $created->getPublicDescription());
+	}
+
+	public function testCreateAppointmentRefusesToPublishWithoutThePermission(): void {
+		$this->permissionService->method('canPublishAppointments')->willReturn(false);
+		$this->appointmentMapper->expects($this->never())->method('insert');
+
+		$this->expectException(\InvalidArgumentException::class);
+
+		$this->service->createAppointment(
+			'Concert', '', '2026-01-01T10:00:00Z', '2026-01-01T11:00:00Z', 'alice',
+			isPublic: true,
+		);
+	}
+
+	public function testCreateAppointmentStaysOffTheWebsiteByDefault(): void {
+		$this->permissionService->method('canPublishAppointments')->willReturn(false);
+		$this->insertReturnsTheAppointment();
+
+		$created = $this->service->createAppointment('Rehearsal', '', '2026-01-01T10:00:00Z', '2026-01-01T11:00:00Z', 'alice');
+
+		$this->assertFalse($created->isPublic());
+		$this->assertNull($created->getPublicDescription());
+	}
+
+	/** Older clients know neither field and must not take an appointment off the website. */
+	public function testUpdateAppointmentLeavesThePublicationAloneWhenNeitherFieldIsSent(): void {
+		$this->appointmentMapper->method('find')->willReturn($this->publishedAppointment());
+		$this->appointmentMapper->method('update')->willReturnArgument(0);
+		$this->permissionService->method('canPublishAppointments')->willReturn(false);
+		$this->auditEventService->expects($this->never())->method('recordAppointmentUpdate');
+
+		$updated = $this->updatePublication(null, null);
+
+		$this->assertTrue($updated->isPublic());
+		$this->assertSame('Free entry', $updated->getPublicDescription());
+	}
+
+	public function testUpdateAppointmentWithoutThePermissionMayResendWhatIsStored(): void {
+		$this->appointmentMapper->method('find')->willReturn($this->publishedAppointment());
+		$this->appointmentMapper->method('update')->willReturnArgument(0);
+		$this->permissionService->method('canPublishAppointments')->willReturn(false);
+
+		$updated = $this->updatePublication(true, 'Free entry ');
+
+		$this->assertTrue($updated->isPublic());
+	}
+
+	public function testUpdateAppointmentWithoutThePermissionCannotTakeItOffTheWebsite(): void {
+		$this->appointmentMapper->method('find')->willReturn($this->publishedAppointment());
+		$this->appointmentMapper->expects($this->never())->method('update');
+		$this->permissionService->method('canPublishAppointments')->willReturn(false);
+
+		$this->expectException(\InvalidArgumentException::class);
+
+		$this->updatePublication(false, null);
+	}
+
+	public function testUpdateAppointmentClearsThePublicDescriptionAndRecordsIt(): void {
+		$this->appointmentMapper->method('find')->willReturn($this->publishedAppointment());
+		$this->appointmentMapper->method('update')->willReturnArgument(0);
+		$this->permissionService->method('canPublishAppointments')->willReturn(true);
+		$this->auditEventService->expects($this->once())
+			->method('recordAppointmentUpdate')
+			->with(3, ['website']);
+
+		$updated = $this->updatePublication(null, '');
+
+		$this->assertTrue($updated->isPublic());
+		$this->assertNull($updated->getPublicDescription());
+	}
+
+	public function testUpdateSeriesAppointmentsPublishesEverySibling(): void {
+		$reference = new Appointment();
+		$reference->setId(10);
+		$reference->setSeriesId('series-1');
+		$reference->setSeriesPosition(0);
+		$reference->setStartDatetime('2026-01-01 10:00:00');
+		$reference->setEndDatetime('2026-01-01 11:00:00');
+
+		$sibling = new Appointment();
+		$sibling->setId(11);
+		$sibling->setSeriesId('series-1');
+		$sibling->setSeriesPosition(1);
+		$sibling->setStartDatetime('2026-01-08 10:00:00');
+		$sibling->setEndDatetime('2026-01-08 11:00:00');
+
+		$this->appointmentMapper->method('find')->with(10)->willReturn($reference);
+		$this->appointmentMapper->method('findBySeriesId')->with('series-1')->willReturn([$reference, $sibling]);
+		$this->appointmentMapper->method('update')->willReturnArgument(0);
+		$this->permissionService->method('canManageAppointments')->willReturn(true);
+		$this->permissionService->method('canPublishAppointments')->willReturn(true);
+
+		$updated = $this->service->updateSeriesAppointments(
+			10, 'all', 'Open rehearsal', '', '2026-01-01T10:00:00Z', '2026-01-01T11:00:00Z', 'admin',
+			isPublic: true,
+			publicDescription: 'Listeners welcome',
+		);
+
+		$this->assertCount(2, $updated);
+		foreach ($updated as $appointment) {
+			$this->assertTrue($appointment->isPublic());
+			$this->assertSame('Listeners welcome', $appointment->getPublicDescription());
+		}
+	}
+
+	public function testUpdateSeriesAppointmentsWithoutThePermissionChangesNoSibling(): void {
+		$reference = $this->publishedAppointment();
+		$reference->setId(10);
+		$reference->setSeriesId('series-1');
+		$sibling = new Appointment();
+		$sibling->setId(11);
+		$sibling->setSeriesId('series-1');
+		$sibling->setStartDatetime('2026-01-08 10:00:00');
+		$sibling->setEndDatetime('2026-01-08 11:00:00');
+
+		$this->appointmentMapper->method('find')->with(10)->willReturn($reference);
+		$this->appointmentMapper->method('findBySeriesId')->with('series-1')->willReturn([$reference, $sibling]);
+		$this->appointmentMapper->expects($this->never())->method('update');
+		$this->permissionService->method('canManageAppointments')->willReturn(true);
+		$this->permissionService->method('canPublishAppointments')->willReturn(false);
+
+		$this->expectException(\InvalidArgumentException::class);
+
+		// Already true on the reference, but the sibling would go public.
+		$this->service->updateSeriesAppointments(
+			10, 'all', 'Concert', '', '2026-01-01T10:00:00Z', '2026-01-01T11:00:00Z', 'admin',
+			isPublic: true,
+		);
+	}
 }

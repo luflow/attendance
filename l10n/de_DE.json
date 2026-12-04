@@ -1174,6 +1174,25 @@
     "Personal calendar" : "Persönlicher Kalender",
     "Organizer calendar" : "Organisatorenkalender",
     "Subscribe to the appointments you organize or manage. Every calendar entry shows how many people are attending and who answered what." : "Abonnieren Sie die Termine, die Sie organisieren oder verwalten. Jeder Kalendereintrag zeigt, wie viele zugesagt haben und wer was geantwortet hat.",
-    "Keep this URL private! Anyone with this link can see who answered what." : "Behalten Sie diese URL für sich! Jeder, der diesen Link hat, kann sehen, wer was geantwortet hat."
+    "Keep this URL private! Anyone with this link can see who answered what." : "Behalten Sie diese URL für sich! Jeder, der diesen Link hat, kann sehen, wer was geantwortet hat.",
+    "Data for your own design" : "Daten für eigene Gestaltung",
+    "Embed on your website" : "Auf der Website einbinden",
+    "Failed to copy snippet" : "Code-Schnipsel konnte nicht kopiert werden",
+    "For calendar apps and website plugins that read iCal." : "Für Kalender-Apps und Website-Plugins, die iCal lesen.",
+    "Has an effect only while the {section} feed is switched on." : "Wirkt nur, solange der Feed im Bereich {section} eingeschaltet ist.",
+    "List appointments on your public website, readable without a login. Only appointments switched to “Show on the website” appear — with name, time, location, category and the text written for the website, never responses or the description." : "Zeigen Sie Termine auf Ihrer öffentlichen Website, lesbar ohne Anmeldung. Es erscheinen nur Termine mit „Auf der Website zeigen“ – mit Name, Zeit, Ort, Kategorie und dem Text für die Website, nie Antworten oder die Beschreibung.",
+    "Lists name, time, location and category on your public website. Responses and the description stay internal." : "Zeigt Name, Zeit, Ort und Kategorie auf Ihrer öffentlichen Website. Antworten und die Beschreibung bleiben intern.",
+    "May show appointments on the website" : "Darf Termine auf der Website zeigen",
+    "No upcoming appointments" : "Keine anstehenden Termine",
+    "Paste this snippet where the list should appear. It shows the upcoming appointments in the fonts and colors of your page." : "Fügen Sie diesen Code-Schnipsel dort ein, wo die Liste erscheinen soll. Er zeigt die anstehenden Termine in Schrift und Farben Ihrer Seite.",
+    "Provide appointments for the website" : "Termine für die Website bereitstellen",
+    "Put appointments they can edit on the public website, or take them off again." : "Termine, die sie bearbeiten dürfen, auf die öffentliche Website stellen oder wieder herunternehmen.",
+    "Show on the website" : "Auf der Website zeigen",
+    "Snippet copied" : "Code-Schnipsel kopiert",
+    "Text for the website (optional)" : "Text für die Website (optional)",
+    "The same appointments as JSON, for websites that build the list themselves." : "Dieselben Termine als JSON, für Websites, die die Liste selbst aufbauen.",
+    "Website" : "Website",
+    "website listing" : "Anzeige auf der Website",
+    "For example: Free entry, donations welcome …" : "Zum Beispiel: Eintritt frei, Spenden erbeten …"
 },"pluralForm" :"nplurals=2; plural=(n != 1);"
 }

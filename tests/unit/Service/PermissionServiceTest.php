@@ -893,6 +893,48 @@ class PermissionServiceTest extends TestCase {
 		$this->assertFalse($this->service->canExport('guestuser'));
 	}
 
+	public function testPublishingStartsWithWhoeverMayEditTheAppointment(): void {
+		$this->guestService->method('isGuestUser')->willReturn(false);
+		$this->configValues(['permission_manage_appointments_mode' => 'all']);
+		$appointment = new Appointment();
+
+		$this->assertSame(PermissionService::MODE_ALL, $this->service->getModeForPermission(PermissionService::PERMISSION_PUBLISH_APPOINTMENTS));
+		$this->assertTrue($this->service->canPublishAppointment('alice', $appointment));
+	}
+
+	public function testPublishingNeedsEditRightsOnTheAppointment(): void {
+		$this->guestService->method('isGuestUser')->willReturn(false);
+		$this->configValues([
+			'permission_manage_appointments_mode' => 'nobody',
+			'permission_publish_appointments_mode' => 'all',
+		]);
+		$appointment = new Appointment();
+		$appointment->setOrganizers('["bob"]');
+
+		$this->assertTrue($this->service->canPublishAppointments('alice'));
+		$this->assertFalse($this->service->canPublishAppointment('alice', $appointment));
+		$this->assertTrue($this->service->canPublishAppointment('bob', $appointment));
+	}
+
+	public function testPublishingCanBeNarrowedToGroups(): void {
+		$this->guestService->method('isGuestUser')->willReturn(false);
+		$this->configValues([
+			'permission_manage_appointments_mode' => 'all',
+			'permission_publish_appointments_mode' => 'groups',
+			'permission_publish_appointments' => '["press"]',
+		]);
+		$this->userInGroups('alice', ['choir']);
+
+		$this->assertFalse($this->service->canPublishAppointment('alice', new Appointment()));
+	}
+
+	public function testGuestsNeverPublish(): void {
+		$this->guestService->method('isGuestUser')->with('guestuser')->willReturn(true);
+		$this->configValues(['permission_publish_appointments_mode' => 'all']);
+
+		$this->assertFalse($this->service->canPublishAppointments('guestuser'));
+	}
+
 	public function testAdminUsersAreTheEnabledMembersOfTheAdminGroup(): void {
 		$users = [];
 		foreach (['alice' => true, 'former' => false, 'bob' => true] as $uid => $enabled) {
