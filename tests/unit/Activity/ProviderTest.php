@@ -68,6 +68,12 @@ class ProviderTest extends TestCase {
 		return $event;
 	}
 
+	private function aboutAppointment(IEvent|MockObject $event, int $id): void {
+		$event->method('getObjectType')->willReturn('appointment');
+		$event->method('getObjectId')->willReturn($id);
+		$event->method('getLink')->willReturn('https://cloud.example/apps/attendance/appointment/' . $id);
+	}
+
 	public function testRendersCancelledEvent(): void {
 		$event = $this->mockEvent('attendance', 'appointment_cancelled', [
 			'name' => 'Rehearsal',
@@ -121,6 +127,69 @@ class ProviderTest extends TestCase {
 		], 'alice', 'response_submitted');
 		$this->permissionService->method('canSeeComments')->with('alice')->willReturn(false);
 		$event->expects($this->once())->method('setParsedMessage')->with('')->willReturnSelf();
+
+		$this->provider->parse('de', $event);
+	}
+
+	public function testLinksTheAppointmentNameOfAResponse(): void {
+		$event = $this->mockEvent('attendance', 'responses', [
+			'appointmentName' => 'Rehearsal',
+			'actor' => 'bob',
+			'subject' => 'bob',
+			'to' => 'no',
+		], 'alice', 'response_submitted');
+		$this->aboutAppointment($event, 42);
+		$event->expects($this->once())->method('setParsedSubject')->with('bob answered No on "Rehearsal"')->willReturnSelf();
+		$event->expects($this->once())
+			->method('setRichSubject')
+			->with('bob answered No on "{appointment}"', $this->identicalTo([
+				'appointment' => [
+					'type' => 'highlight',
+					'id' => '42',
+					'name' => 'Rehearsal',
+					'link' => 'https://cloud.example/apps/attendance/appointment/42',
+				],
+			]));
+
+		$this->provider->parse('de', $event);
+	}
+
+	public function testLinksTheAppointmentNameOfACancellation(): void {
+		$event = $this->mockEvent('attendance', 'appointment_cancelled', [
+			'name' => 'Rehearsal',
+			'startDatetime' => '2030-08-01 18:00:00',
+		]);
+		$this->aboutAppointment($event, 42);
+		$event->expects($this->once())
+			->method('setRichSubject')
+			->with($this->stringStartsWith('Appointment cancelled: {appointment} on '), $this->anything());
+
+		$this->provider->parse('de', $event);
+	}
+
+	public function testLeavesASeriesUnlinked(): void {
+		$event = $this->mockEvent('attendance', 'appointments_series_updated', [
+			'count' => 3,
+			'name' => 'Rehearsal',
+			'changed' => ['location'],
+		]);
+		$event->method('getObjectType')->willReturn('appointment_bulk');
+		$event->method('getLink')->willReturn('https://cloud.example/apps/attendance/');
+		$event->expects($this->never())->method('setRichSubject');
+
+		$this->provider->parse('de', $event);
+	}
+
+	public function testKeepsThePlainSubjectWhenANameCarriesBraces(): void {
+		$event = $this->mockEvent('attendance', 'responses', [
+			'appointmentName' => 'Rehearsal',
+			'actor' => '{bob}',
+			'subject' => '{bob}',
+			'to' => 'no',
+		], 'alice', 'response_submitted');
+		$this->aboutAppointment($event, 42);
+		$event->expects($this->once())->method('setParsedSubject')->with('{bob} answered No on "Rehearsal"')->willReturnSelf();
+		$event->expects($this->never())->method('setRichSubject');
 
 		$this->provider->parse('de', $event);
 	}

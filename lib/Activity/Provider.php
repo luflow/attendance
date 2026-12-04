@@ -9,6 +9,7 @@ use OCA\Attendance\Service\PermissionService;
 use OCP\Activity\Exceptions\UnknownActivityException;
 use OCP\Activity\IEvent;
 use OCP\Activity\IProvider;
+use OCP\IL10N;
 use OCP\IURLGenerator;
 use OCP\L10N\IFactory;
 
@@ -28,6 +29,8 @@ final class Provider implements IProvider {
 		'appointments_series_updated',
 		ResponsesSetting::IDENTIFIER,
 	];
+
+	private const NAME_PLACEHOLDER = '{appointment}';
 
 	public function __construct(
 		private IFactory $l10nFactory,
@@ -51,7 +54,24 @@ final class Provider implements IProvider {
 			unset($params['comment']);
 		}
 
-		$rendered = match ($event->getType()) {
+		$rendered = $this->render($l, $event, $params, $userId);
+
+		$event->setParsedSubject($rendered['subject']);
+		$event->setParsedMessage($rendered['message']);
+		$event->setIcon($this->urlGenerator->getAbsoluteURL(
+			$this->urlGenerator->imagePath('attendance', 'app-dark.svg')
+		));
+		$this->linkAppointmentName($l, $event, $params, $userId);
+
+		return $event;
+	}
+
+	/**
+	 * @param array<array-key, mixed> $params
+	 * @return array{subject: string, message: string}
+	 */
+	private function render(IL10N $l, IEvent $event, array $params, string $userId): array {
+		return match ($event->getType()) {
 			'appointment_cancelled' => $this->eventMessages->forCancelled($l, $params, $userId),
 			'appointment_reactivated' => $this->eventMessages->forReactivated($l, $params, $userId),
 			'booking_confirmed' => $this->eventMessages->forBookingConfirmed($l, $params, $userId),
@@ -59,13 +79,34 @@ final class Provider implements IProvider {
 			'appointments_series_updated' => $this->eventMessages->forSeriesUpdated($l, $params),
 			ResponsesSetting::IDENTIFIER => $this->eventMessages->forResponseChange($l, $event->getSubject(), $params),
 		};
+	}
 
-		$event->setParsedSubject($rendered['subject']);
-		$event->setParsedMessage($rendered['message']);
-		$event->setIcon($this->urlGenerator->getAbsoluteURL(
-			$this->urlGenerator->imagePath('attendance', 'app-dark.svg')
-		));
+	/**
+	 * The activity app shows a link only on a rich parameter, never the event's own (issue #370).
+	 *
+	 * @param array<array-key, mixed> $params
+	 */
+	private function linkAppointmentName(IL10N $l, IEvent $event, array $params, string $userId): void {
+		$nameKey = $event->getType() === ResponsesSetting::IDENTIFIER ? 'appointmentName' : 'name';
+		$name = (string)($params[$nameKey] ?? '');
+		$link = $event->getLink();
+		if ($event->getObjectType() !== 'appointment' || $name === '' || $link === '') {
+			return;
+		}
 
-		return $event;
+		$subject = $this->render($l, $event, [$nameKey => self::NAME_PLACEHOLDER] + $params, $userId)['subject'];
+		// A brace in a display name could read as a second, undefined placeholder.
+		if (substr_count($subject, '{') !== 1 || !str_contains($subject, self::NAME_PLACEHOLDER)) {
+			return;
+		}
+
+		$event->setRichSubject($subject, [
+			'appointment' => [
+				'type' => 'highlight',
+				'id' => (string)$event->getObjectId(),
+				'name' => $name,
+				'link' => $link,
+			],
+		]);
 	}
 }
