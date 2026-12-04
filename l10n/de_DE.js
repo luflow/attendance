@@ -1176,6 +1176,10 @@ OC.L10N.register(
     "Personal calendar" : "Persönlicher Kalender",
     "Organizer calendar" : "Organisatorenkalender",
     "Subscribe to the appointments you organize or manage. Every calendar entry shows how many people are attending and who answered what." : "Abonnieren Sie die Termine, die Sie organisieren oder verwalten. Jeder Kalendereintrag zeigt, wie viele zugesagt haben und wer was geantwortet hat.",
-    "Keep this URL private! Anyone with this link can see who answered what." : "Behalten Sie diese URL für sich! Jeder, der diesen Link hat, kann sehen, wer was geantwortet hat."
+    "Keep this URL private! Anyone with this link can see who answered what." : "Behalten Sie diese URL für sich! Jeder, der diesen Link hat, kann sehen, wer was geantwortet hat.",
+    "Newsletter" : "Newsletter",
+    "Subscribe to the newsletter" : "Newsletter abonnieren",
+    "New features land in Attendance regularly. The newsletter tells you about them by email, and you can unsubscribe at any time." : "Anwesenheit bekommt regelmäßig neue Funktionen. Der Newsletter informiert Sie per E-Mail darüber, abbestellen können Sie ihn jederzeit.",
+    "Signing up happens on anwesenheit.app. Attendance sends nothing there." : "Die Anmeldung läuft über anwesenheit.app. Anwesenheit selbst sendet nichts dorthin."
 },
 "nplurals=2; plural=(n != 1);");
