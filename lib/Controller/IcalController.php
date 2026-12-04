@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace OCA\Attendance\Controller;
 
+use OCA\Attendance\Controller\Traits\IcsResponseTrait;
 use OCA\Attendance\Db\IcalToken;
 use OCA\Attendance\Service\AppointmentService;
 use OCA\Attendance\Service\IcalService;
@@ -13,7 +14,6 @@ use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\Attribute\OpenAPI;
 use OCP\AppFramework\Http\Attribute\PublicPage;
-use OCP\AppFramework\Http\DataDownloadResponse;
 use OCP\AppFramework\Http\DataResponse;
 use OCP\AppFramework\Http\Response;
 use OCP\IRequest;
@@ -23,6 +23,8 @@ use OCP\IUserSession;
  * @psalm-import-type AttendanceIcalFeed from \OCA\Attendance\ResponseDefinitions
  */
 class IcalController extends Controller {
+	use IcsResponseTrait;
+
 	public function __construct(
 		string $appName,
 		IRequest $request,
@@ -118,30 +120,11 @@ class IcalController extends Controller {
 		}
 
 		try {
-			$icalContent = $this->icalService->generateFeedFor($icalToken);
-
-			// ETag for conditional requests (saves bandwidth on repeated polls)
-			$etag = '"' . md5($icalContent) . '"';
-			$ifNoneMatch = $this->request->getHeader('If-None-Match');
-			if ($ifNoneMatch === $etag) {
-				$response = new Response();
-				$response->setStatus(Http::STATUS_NOT_MODIFIED);
-				$response->addHeader('ETag', $etag);
-				return $response;
-			}
-
-			$response = new DataDownloadResponse(
-				$icalContent,
+			return $this->icsResponse(
+				$this->icalService->generateFeedFor($icalToken),
 				'attendance.ics',
-				'text/calendar; charset=utf-8'
+				'private, no-cache, must-revalidate',
 			);
-
-			$response->addHeader('Cache-Control', 'private, no-cache, must-revalidate');
-			$response->addHeader('ETag', $etag);
-			$response->addHeader('Content-Disposition', 'inline; filename="attendance.ics"');
-			$response->addHeader('X-Content-Type-Options', 'nosniff');
-
-			return $response;
 		} catch (\Exception $e) {
 			return new DataResponse(['error' => 'Failed to generate feed'], 500);
 		}

@@ -7,7 +7,6 @@ namespace OCA\Attendance\Service;
 use OCA\Attendance\Db\Appointment;
 use OCA\Attendance\Db\AppointmentMapper;
 use OCA\Attendance\Db\CategoryMapper;
-use OCP\IConfig;
 use OCP\IL10N;
 use OCP\IURLGenerator;
 use OCP\L10N\IFactory;
@@ -31,7 +30,6 @@ class PublicEventsService {
 		private TimezoneService $timezoneService,
 		private IcalService $icalService,
 		private IFactory $l10nFactory,
-		private IConfig $config,
 		private IURLGenerator $urlGenerator,
 	) {
 	}
@@ -94,7 +92,7 @@ class PublicEventsService {
 			}
 		}
 
-		return $this->l10nFactory->get('attendance', $this->config->getSystemValueString('default_language', 'en'));
+		return $this->l10nFactory->get('attendance', $this->l10nFactory->findGenericLanguage('attendance'));
 	}
 
 	/**

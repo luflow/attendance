@@ -14,6 +14,7 @@ class Version000031Date20261204120000Test extends TestCase {
 	private function appointmentsTable(): Table {
 		$table = new Table('oc_att_appointments');
 		$table->addColumn('id', 'integer', ['autoincrement' => true, 'notnull' => true]);
+		$table->addColumn('start_datetime', 'datetime', ['notnull' => true]);
 		$table->setPrimaryKey(['id']);
 		return $table;
 	}
@@ -35,6 +36,7 @@ class Version000031Date20261204120000Test extends TestCase {
 		$this->assertFalse($flag->getNotnull());
 		$this->assertFalse($flag->getDefault());
 		$this->assertFalse($table->getColumn('public_description')->getNotnull());
+		$this->assertSame(['is_public', 'start_datetime'], $table->getIndex('att_appt_public_start')->getColumns());
 	}
 
 	/** After a failed update, app:enable runs pending steps again. */
@@ -44,7 +46,8 @@ class Version000031Date20261204120000Test extends TestCase {
 		$this->migrate($table);
 
 		$this->assertNull($this->migrate($table));
-		$this->assertCount(3, $table->getColumns());
+		$this->assertCount(4, $table->getColumns());
+		$this->assertCount(2, $table->getIndexes());
 	}
 
 	public function testAMissingTableIsLeftToTheStepThatCreatesIt(): void {

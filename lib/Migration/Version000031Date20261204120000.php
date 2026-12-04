@@ -40,6 +40,12 @@ final class Version000031Date20261204120000 extends SimpleMigrationStep {
 			$changed = true;
 		}
 
+		// The feed asks for released appointments in start order.
+		if (!$table->hasIndex('att_appt_public_start')) {
+			$table->addIndex(['is_public', 'start_datetime'], 'att_appt_public_start');
+			$changed = true;
+		}
+
 		return $changed ? $schema : null;
 	}
 }

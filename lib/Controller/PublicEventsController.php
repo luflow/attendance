@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace OCA\Attendance\Controller;
 
+use OCA\Attendance\Controller\Traits\IcsResponseTrait;
 use OCA\Attendance\Service\PublicEventsService;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -11,7 +12,6 @@ use OCP\AppFramework\Http\Attribute\AnonRateLimit;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\Attribute\OpenAPI;
 use OCP\AppFramework\Http\Attribute\PublicPage;
-use OCP\AppFramework\Http\DataDownloadResponse;
 use OCP\AppFramework\Http\DataResponse;
 use OCP\AppFramework\Http\Response;
 use OCP\IRequest;
@@ -23,6 +23,8 @@ use OCP\IRequest;
  * @psalm-import-type AttendancePublicEvents from \OCA\Attendance\ResponseDefinitions
  */
 class PublicEventsController extends Controller {
+	use IcsResponseTrait;
+
 	/** A cancellation reaches the website within a minute. */
 	private const CACHE_CONTROL = 'public, max-age=60';
 
@@ -54,17 +56,18 @@ class PublicEventsController extends Controller {
 	#[AnonRateLimit(limit: 120, period: 60)]
 	#[OpenAPI]
 	public function index(?int $category = null, int $limit = 50, ?string $lang = null): DataResponse {
+		// Nothing here needs a login, so no origin gains anything it could not fetch itself.
 		if (!$this->publicEventsService->isEnabled()) {
-			return $this->allowAnyOrigin(new DataResponse(['error' => 'Public events are not enabled'], Http::STATUS_NOT_FOUND));
+			return (new DataResponse(['error' => 'Public events are not enabled'], Http::STATUS_NOT_FOUND))
+				->addHeader('Access-Control-Allow-Origin', '*');
 		}
 
-		$response = new DataResponse($this->publicEventsService->toJson(
+		return (new DataResponse($this->publicEventsService->toJson(
 			$this->publicEventsService->findEvents($category, $limit),
 			$this->publicEventsService->language($lang),
-		));
-		$response->addHeader('Cache-Control', self::CACHE_CONTROL);
-
-		return $this->allowAnyOrigin($response);
+		)))
+			->addHeader('Access-Control-Allow-Origin', '*')
+			->addHeader('Cache-Control', self::CACHE_CONTROL);
 	}
 
 	/**
@@ -79,36 +82,13 @@ class PublicEventsController extends Controller {
 			return new DataResponse(['error' => 'Public events are not enabled'], Http::STATUS_NOT_FOUND);
 		}
 
-		$ics = $this->publicEventsService->toIcs(
-			$this->publicEventsService->findEvents($category, $limit),
-			$this->publicEventsService->language($lang),
+		return $this->icsResponse(
+			$this->publicEventsService->toIcs(
+				$this->publicEventsService->findEvents($category, $limit),
+				$this->publicEventsService->language($lang),
+			),
+			'appointments.ics',
+			self::CACHE_CONTROL,
 		);
-
-		$etag = '"' . md5($ics) . '"';
-		if ($this->request->getHeader('If-None-Match') === $etag) {
-			$response = new Response();
-			$response->setStatus(Http::STATUS_NOT_MODIFIED);
-			$response->addHeader('ETag', $etag);
-			return $response;
-		}
-
-		$response = new DataDownloadResponse($ics, 'appointments.ics', 'text/calendar; charset=utf-8');
-		$response->addHeader('Cache-Control', self::CACHE_CONTROL);
-		$response->addHeader('ETag', $etag);
-		$response->addHeader('Content-Disposition', 'inline; filename="appointments.ics"');
-		$response->addHeader('X-Content-Type-Options', 'nosniff');
-
-		return $response;
-	}
-
-	/**
-	 * @template T of DataResponse
-	 * @param T $response
-	 * @return T
-	 */
-	private function allowAnyOrigin(DataResponse $response): DataResponse {
-		// Nothing here needs a login, so no origin gains anything it could not fetch itself.
-		$response->addHeader('Access-Control-Allow-Origin', '*');
-		return $response;
 	}
 }

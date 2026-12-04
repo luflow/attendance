@@ -893,39 +893,23 @@ class PermissionServiceTest extends TestCase {
 		$this->assertFalse($this->service->canExport('guestuser'));
 	}
 
-	public function testPublishingStartsWithWhoeverMayEditTheAppointment(): void {
+	public function testEveryoneMayPublishByDefault(): void {
 		$this->guestService->method('isGuestUser')->willReturn(false);
-		$this->configValues(['permission_manage_appointments_mode' => 'all']);
-		$appointment = new Appointment();
+		$this->configValues([]);
 
 		$this->assertSame(PermissionService::MODE_ALL, $this->service->getModeForPermission(PermissionService::PERMISSION_PUBLISH_APPOINTMENTS));
-		$this->assertTrue($this->service->canPublishAppointment('alice', $appointment));
-	}
-
-	public function testPublishingNeedsEditRightsOnTheAppointment(): void {
-		$this->guestService->method('isGuestUser')->willReturn(false);
-		$this->configValues([
-			'permission_manage_appointments_mode' => 'nobody',
-			'permission_publish_appointments_mode' => 'all',
-		]);
-		$appointment = new Appointment();
-		$appointment->setOrganizers('["bob"]');
-
 		$this->assertTrue($this->service->canPublishAppointments('alice'));
-		$this->assertFalse($this->service->canPublishAppointment('alice', $appointment));
-		$this->assertTrue($this->service->canPublishAppointment('bob', $appointment));
 	}
 
 	public function testPublishingCanBeNarrowedToGroups(): void {
 		$this->guestService->method('isGuestUser')->willReturn(false);
 		$this->configValues([
-			'permission_manage_appointments_mode' => 'all',
 			'permission_publish_appointments_mode' => 'groups',
 			'permission_publish_appointments' => '["press"]',
 		]);
 		$this->userInGroups('alice', ['choir']);
 
-		$this->assertFalse($this->service->canPublishAppointment('alice', new Appointment()));
+		$this->assertFalse($this->service->canPublishAppointments('alice'));
 	}
 
 	public function testGuestsNeverPublish(): void {

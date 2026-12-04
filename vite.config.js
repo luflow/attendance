@@ -1,6 +1,7 @@
 import { createAppConfig } from "@nextcloud/vite-config";
 import { readFileSync } from "fs";
 import { join, resolve } from "path";
+import { build } from "vite";
 
 // Read app id/version from appinfo/info.xml so we can inject them as globals.
 // @nextcloud/vue expects top-level `appName` / `appVersion` identifiers; since Vite 7
@@ -9,6 +10,32 @@ import { join, resolve } from "path";
 const infoXml = readFileSync(resolve("appinfo", "info.xml"), "utf8");
 const appId = infoXml.match(/<id>([^<]+)<\/id>/i)[1];
 const appVersion = infoXml.match(/<version>([^<]+)<\/version>/i)[1];
+
+// Websites load the embed cross-origin with a plain <script src>, so it is a
+// classic script of its own, built after every app build (which empties js/).
+const embedBuild = (mode, isDev) => ({
+  name: "attendance-embed",
+  apply: "build",
+  async closeBundle() {
+    await build({
+      configFile: false,
+      mode,
+      logLevel: "warn",
+      build: {
+        outDir: "js",
+        emptyOutDir: false,
+        copyPublicDir: false,
+        minify: isDev ? false : "esbuild",
+        lib: {
+          entry: resolve("src", "embed", "attendance-embed.js"),
+          formats: ["iife"],
+          name: "AttendanceEmbed",
+          fileName: () => "attendance-embed.js",
+        },
+      },
+    });
+  },
+});
 
 export default (env) => {
   const isDev = env.mode === "development";
@@ -45,6 +72,7 @@ export default (env) => {
         return undefined;
       },
       config: {
+        plugins: [embedBuild(env.mode, isDev)],
         define: {
           appName: JSON.stringify(appId),
           appVersion: JSON.stringify(appVersion),

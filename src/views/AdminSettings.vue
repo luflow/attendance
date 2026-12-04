@@ -508,35 +508,17 @@
 				</NcCheckboxRadioSwitch>
 
 				<template v-if="publicEventsEnabled">
-					<div class="subsection">
-						<h4>{{ t('attendance', 'Embed on your website') }}</h4>
+					<div v-for="row in publicEventsRows" :key="row.id" class="subsection">
+						<h4>{{ row.title }}</h4>
 						<p class="hint-text">
-							{{ t('attendance', 'Paste this snippet where the list should appear. It shows the upcoming appointments in the fonts and colors of your page.') }}
+							{{ row.hint }}
 						</p>
 						<div class="copy-row">
-							<pre class="copy-row__value" data-test="public-events-snippet">{{ publicEventsSnippet }}</pre>
+							<code class="copy-row__value" :data-test="`public-events-${row.id}`">{{ row.value }}</code>
 							<NcButton variant="secondary"
-								data-test="button-copy-public-events-snippet"
-								@click="copyPublicEventsSnippet">
-								<template #icon>
-									<ContentCopy :size="20" />
-								</template>
-								{{ t('attendance', 'Copy') }}
-							</NcButton>
-						</div>
-					</div>
-
-					<div v-for="feed in publicEventsFeeds" :key="feed.id" class="subsection">
-						<h4>{{ feed.title }}</h4>
-						<p class="hint-text">
-							{{ feed.hint }}
-						</p>
-						<div class="copy-row">
-							<code class="copy-row__value" :data-test="`public-events-${feed.id}-url`">{{ feed.url }}</code>
-							<NcButton variant="secondary"
-								:aria-label="t('attendance', 'Copy URL')"
-								:data-test="`button-copy-public-events-${feed.id}-url`"
-								@click="copyStoreUrl(feed.url)">
+								:aria-label="row.copyLabel"
+								:data-test="`button-copy-public-events-${row.id}`"
+								@click="row.copy(row.value)">
 								<template #icon>
 									<ContentCopy :size="20" />
 								</template>
@@ -704,8 +686,8 @@
 							<component :is="store.icon" :size="20" />
 							{{ store.longLabel }}
 						</label>
-						<div class="mobile-app-link__row">
-							<code class="mobile-app-link__url" :data-test="`input-${store.id}-store-url`">{{ store.url }}</code>
+						<div class="copy-row">
+							<code class="copy-row__value" :data-test="`input-${store.id}-store-url`">{{ store.url }}</code>
 							<NcButton variant="secondary"
 								:aria-label="t('attendance', 'Copy URL')"
 								:data-test="`button-copy-${store.id}-url`"
@@ -812,8 +794,8 @@
 					<NcNoteCard type="warning" data-test="guests-whitelist-warning">
 						{{ t('attendance', 'The Guests app is enabled but Attendance is not in its allowed apps list. Invited guests will not see this app.') }}
 					</NcNoteCard>
-					<div class="guests-occ-row">
-						<code class="guests-occ-row__command" data-test="input-guests-occ">{{ guestsWhitelistOccCommand }}</code>
+					<div class="copy-row guests-occ-row">
+						<code class="copy-row__value" data-test="input-guests-occ">{{ guestsWhitelistOccCommand }}</code>
 						<NcButton variant="secondary"
 							:aria-label="t('attendance', 'Copy occ command')"
 							data-test="button-copy-guests-occ"
@@ -1151,27 +1133,38 @@ const guestsWhitelistOccCommand = 'occ config:app:set guests whitelist --value=$
 const publicEventsSnippet = computed(() => `<div class="attendance-events" data-feed="${publicEventsUrls.value.json}"></div>
 <script src="${publicEventsUrls.value.script}" defer>\x3C/script>`)
 
-const publicEventsFeeds = computed(() => [
+function copyPublicEventsSnippet(snippet) {
+	return copyToClipboard(snippet, {
+		successMessage: window.t('attendance', 'Snippet copied'),
+		errorMessage: window.t('attendance', 'Failed to copy snippet'),
+	})
+}
+
+const publicEventsRows = computed(() => [
+	{
+		id: 'snippet',
+		title: t('attendance', 'Embed on your website'),
+		hint: t('attendance', 'Paste this snippet where the list should appear. It shows the upcoming appointments in the fonts and colors of your page.'),
+		value: publicEventsSnippet.value,
+		copy: copyPublicEventsSnippet,
+	},
 	{
 		id: 'ics',
 		title: t('attendance', 'Calendar subscription'),
 		hint: t('attendance', 'For calendar apps and website plugins that read iCal.'),
-		url: publicEventsUrls.value.ics,
+		value: publicEventsUrls.value.ics,
+		copyLabel: t('attendance', 'Copy URL'),
+		copy: copyStoreUrl,
 	},
 	{
 		id: 'json',
 		title: t('attendance', 'Data for your own design'),
 		hint: t('attendance', 'The same appointments as JSON, for websites that build the list themselves.'),
-		url: publicEventsUrls.value.json,
+		value: publicEventsUrls.value.json,
+		copyLabel: t('attendance', 'Copy URL'),
+		copy: copyStoreUrl,
 	},
 ])
-
-function copyPublicEventsSnippet() {
-	return copyToClipboard(publicEventsSnippet.value, {
-		successMessage: window.t('attendance', 'Snippet copied'),
-		errorMessage: window.t('attendance', 'Failed to copy snippet'),
-	})
-}
 
 const schedulingSectionDescription = computed(() => {
 	// TRANSLATORS: Describes what the "Scheduling" switch below does — it's a capability being toggled on/off for managers ("this becomes possible"), not an instruction telling managers what to do.
@@ -1724,10 +1717,6 @@ onMounted(async () => {
 }
 
 .guests-occ-row {
-	display: flex;
-	align-items: center;
-	gap: 8px;
-	flex-wrap: wrap;
 	margin-top: 8px;
 }
 
@@ -1753,18 +1742,6 @@ onMounted(async () => {
 		font-size: 13px;
 		line-height: 1.5;
 	}
-}
-
-.guests-occ-row__command {
-	flex: 1 1 300px;
-	padding: 8px 12px;
-	background-color: var(--color-background-dark);
-	border: 1px solid var(--color-border);
-	border-radius: var(--border-radius);
-	font-family: monospace;
-	font-size: 12px;
-	word-break: break-all;
-	user-select: all;
 }
 
 .subsection {
@@ -1907,7 +1884,7 @@ onMounted(async () => {
 
 .copy-row {
 	display: flex;
-	align-items: flex-start;
+	align-items: center;
 	gap: 8px;
 	flex-wrap: wrap;
 }
@@ -1938,24 +1915,5 @@ onMounted(async () => {
 	gap: 8px;
 	margin-bottom: 6px;
 	font-weight: 600;
-}
-
-.mobile-app-link__row {
-	display: flex;
-	align-items: center;
-	gap: 8px;
-	flex-wrap: wrap;
-}
-
-.mobile-app-link__url {
-	flex: 1 1 300px;
-	padding: 8px 12px;
-	background-color: var(--color-background-dark);
-	border: 1px solid var(--color-border);
-	border-radius: var(--border-radius);
-	font-family: monospace;
-	font-size: 12px;
-	word-break: break-all;
-	user-select: all;
 }
 </style>

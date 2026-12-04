@@ -443,19 +443,11 @@ class PermissionService {
 	}
 
 	/**
-	 * Check if user may release appointments for the public website feed. On
-	 * its own it opens nothing: canPublishAppointment() also needs edit rights.
+	 * Check if user may put appointments they can edit on the public website
+	 * feed, or take them off it.
 	 */
 	public function canPublishAppointments(string $userId): bool {
 		return $this->hasPermission($userId, self::PERMISSION_PUBLISH_APPOINTMENTS);
-	}
-
-	/**
-	 * Whether the user may put this appointment on the website or take it off.
-	 */
-	public function canPublishAppointment(string $userId, Appointment $appointment): bool {
-		return $this->canPublishAppointments($userId)
-			&& $this->canManageAppointment($userId, $appointment);
 	}
 
 	/**

@@ -1,16 +1,4 @@
-/**
- * Lists the appointments released for the public website on any web page:
- *
- *   <div class="attendance-events" data-feed="https://cloud.example.org/…/public/events.json"></div>
- *   <script src="https://cloud.example.org/…/js/attendance-embed.js" defer></script>
- *
- * Optional attributes: data-limit, data-category, data-lang, data-heading
- * (h2–h6) and data-styles="none" to style the list entirely yourself.
- * Whatever the container holds stays in place if the feed cannot be loaded.
- *
- * Built as a classic script on its own: websites load it cross-origin, and
- * it must not depend on anything of Nextcloud's.
- */
+// Usage and options: docs/website-embed.md. Must stay free of imports from Nextcloud or the app.
 import styles from './attendance-embed.css?inline'
 
 const STYLE_ID = 'attendance-events-styles'
@@ -37,12 +25,20 @@ function localeOf(language) {
 	}
 }
 
-function formatter(locale, timeZone, options) {
-	try {
-		return new Intl.DateTimeFormat(locale, { ...options, timeZone })
-	} catch {
-		// A zone this browser does not know yet: the visitor's own is the best guess.
-		return new Intl.DateTimeFormat(locale, options)
+// A list uses a handful of zone/option pairs, and building a formatter is the costly part.
+function formatterCache(locale) {
+	const cache = new Map()
+	return (timeZone, options) => {
+		const key = timeZone + JSON.stringify(options)
+		if (!cache.has(key)) {
+			try {
+				cache.set(key, new Intl.DateTimeFormat(locale, { ...options, timeZone }))
+			} catch {
+				// A zone this browser does not know yet: the visitor's own is the best guess.
+				cache.set(key, new Intl.DateTimeFormat(locale, options))
+			}
+		}
+		return cache.get(key)
 	}
 }
 
@@ -57,20 +53,20 @@ function dayOf(date) {
 	return new Date(`${date}T12:00:00Z`)
 }
 
-function whenOf(event, start, end, labels, locale, timeZone) {
+function whenOf(event, start, end, labels, formatter, timeZone) {
 	const options = { weekday: 'short', day: 'numeric', month: 'long' }
-	const year = formatter(locale, timeZone, { year: 'numeric' })
+	const year = formatter(timeZone, { year: 'numeric' })
 	if (year.format(start) !== year.format(new Date())) {
 		options.year = 'numeric'
 	}
 
 	if (event.allDay) {
-		return `${range(formatter(locale, timeZone, options), start, end)} · ${labels.allDay}`
+		return `${range(formatter(timeZone, options), start, end)} · ${labels.allDay}`
 	}
-	return range(formatter(locale, timeZone, { ...options, hour: 'numeric', minute: '2-digit' }), start, end)
+	return range(formatter(timeZone, { ...options, hour: 'numeric', minute: '2-digit' }), start, end)
 }
 
-function renderEvent(event, labels, locale, heading) {
+function renderEvent(event, labels, formatter, heading) {
 	const timeZone = event.allDay ? 'UTC' : event.timeZone
 	const start = event.allDay ? dayOf(event.start) : new Date(event.start)
 	const end = event.allDay ? dayOf(event.end) : new Date(event.end)
@@ -81,8 +77,8 @@ function renderEvent(event, labels, locale, heading) {
 	const date = element('time', 'attendance-events__date')
 	date.dateTime = event.start
 	date.append(
-		element('span', 'attendance-events__day', formatter(locale, timeZone, { day: 'numeric' }).format(start)),
-		element('span', 'attendance-events__month', formatter(locale, timeZone, { month: 'short' }).format(start)),
+		element('span', 'attendance-events__day', formatter(timeZone, { day: 'numeric' }).format(start)),
+		element('span', 'attendance-events__month', formatter(timeZone, { month: 'short' }).format(start)),
 	)
 
 	const title = element(heading, 'attendance-events__title')
@@ -90,7 +86,7 @@ function renderEvent(event, labels, locale, heading) {
 	if (event.cancelled) title.append(' ', element('span', 'attendance-events__badge', labels.cancelled))
 
 	const body = element('div', 'attendance-events__body')
-	body.append(title, element('p', 'attendance-events__when', whenOf(event, start, end, labels, locale, timeZone)))
+	body.append(title, element('p', 'attendance-events__when', whenOf(event, start, end, labels, formatter, timeZone)))
 	if (event.location) body.append(element('p', 'attendance-events__where', event.location))
 	if (event.category) body.append(element('p', 'attendance-events__category', event.category))
 	if (event.description) body.append(element('p', 'attendance-events__description', event.description))
@@ -121,9 +117,9 @@ async function load(container) {
 			container.replaceChildren(element('p', 'attendance-events__empty', labels.empty))
 			return
 		}
-		const locale = localeOf(language)
+		const formatter = formatterCache(localeOf(language))
 		const list = element('ul', 'attendance-events__list')
-		list.append(...events.map((event) => renderEvent(event, labels, locale, heading)))
+		list.append(...events.map((event) => renderEvent(event, labels, formatter, heading)))
 		container.replaceChildren(list)
 	} catch (error) {
 		console.warn('Attendance: could not load the appointments', error)

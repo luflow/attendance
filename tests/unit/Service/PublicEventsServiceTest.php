@@ -13,7 +13,6 @@ use OCA\Attendance\Service\IcalService;
 use OCA\Attendance\Service\PublicEventsService;
 use OCA\Attendance\Service\TimezoneService;
 use OCP\Config\IUserConfig;
-use OCP\IConfig;
 use OCP\IDateTimeZone;
 use OCP\IL10N;
 use OCP\IURLGenerator;
@@ -26,14 +25,11 @@ class PublicEventsServiceTest extends TestCase {
 	private $appointmentMapper;
 	/** @var IFactory&MockObject */
 	private $l10nFactory;
-	/** @var IConfig&MockObject */
-	private $config;
 	private PublicEventsService $service;
 
 	protected function setUp(): void {
 		$this->appointmentMapper = $this->createMock(AppointmentMapper::class);
 		$this->l10nFactory = $this->createMock(IFactory::class);
-		$this->config = $this->createMock(IConfig::class);
 
 		$concert = new Category();
 		$concert->setId(2);
@@ -51,7 +47,6 @@ class PublicEventsServiceTest extends TestCase {
 			new TimezoneService($userConfig, $this->createMock(IDateTimeZone::class)),
 			$this->createMock(IcalService::class),
 			$this->l10nFactory,
-			$this->config,
 			$this->createMock(IURLGenerator::class),
 		);
 	}
@@ -158,7 +153,7 @@ class PublicEventsServiceTest extends TestCase {
 	public function testTheLanguageAskedForElseTheServerDefault(?string $asked, string $expected): void {
 		$this->l10nFactory->method('languageExists')
 			->willReturnCallback(fn (string $app, string $lang): bool => in_array($lang, ['de', 'de_DE', 'en'], true));
-		$this->config->method('getSystemValueString')->with('default_language', 'en')->willReturn('fr');
+		$this->l10nFactory->method('findGenericLanguage')->with('attendance')->willReturn('fr');
 		$this->l10nFactory->expects($this->once())
 			->method('get')
 			->with('attendance', $expected)
