@@ -260,6 +260,8 @@ class AppointmentController extends Controller {
 	 * @param ?int $maxAttendees Attendance limit; null or zero means no limit
 	 * @param bool $waitlistEnabled Whether a full appointment offers a place in line
 	 * @param bool $isAllDay Whole days instead of times: start is the midnight the first day begins, end the midnight after the last day
+	 * @param bool $isPublic Show the appointment on the public website feed; needs the publish_appointments permission
+	 * @param ?string $publicDescription Plain text the website shows instead of the description; empty shows none
 	 * @return DataResponse<Http::STATUS_CREATED, AttendanceAppointmentData, array{}>|DataResponse<Http::STATUS_BAD_REQUEST, array{error: string}, array{}>|DataResponse<Http::STATUS_UNAUTHORIZED, array{error: string}, array{}>|DataResponse<Http::STATUS_FORBIDDEN, array{error: string}, array{}>
 	 */
 	#[NoAdminRequired]
@@ -286,6 +288,8 @@ class AppointmentController extends Controller {
 		?int $maxAttendees = null,
 		bool $waitlistEnabled = true,
 		bool $isAllDay = false,
+		bool $isPublic = false,
+		?string $publicDescription = null,
 	): DataResponse {
 		$user = $this->userSession->getUser();
 		if (!$user) {
@@ -322,6 +326,8 @@ class AppointmentController extends Controller {
 				$maxAttendees,
 				$waitlistEnabled,
 				$isAllDay,
+				$isPublic,
+				$publicDescription,
 			);
 
 			$this->addAttachmentsToAppointment($appointment->getId(), $attachments, $user->getUID());
@@ -386,6 +392,8 @@ class AppointmentController extends Controller {
 					$data['maxAttendees'] ?? null,
 					$data['waitlistEnabled'] ?? true,
 					$data['isAllDay'] ?? false,
+					$data['isPublic'] ?? false,
+					$data['publicDescription'] ?? null,
 				);
 				$createdIds[] = $appointment->getId();
 				if ($firstAppointment === null) {
@@ -447,6 +455,8 @@ class AppointmentController extends Controller {
 	 * @param ?int $maxAttendees Attendance limit; null or zero clears it, applied identically to every affected sibling when scope is future/all
 	 * @param ?bool $waitlistEnabled Whether a full appointment offers a place in line, or null to leave unchanged
 	 * @param ?bool $isAllDay Whole days instead of times; null keeps it as long as start and end stay the same, and clears it once they move
+	 * @param ?bool $isPublic Show the appointment on the public website feed, or null to leave unchanged; changing it needs the publish_appointments permission
+	 * @param ?string $publicDescription Plain text the website shows instead of the description; null leaves it unchanged, empty clears it
 	 * @return DataResponse<Http::STATUS_OK, AttendanceAppointmentData|list<AttendanceAppointmentData>, array{}>|DataResponse<Http::STATUS_BAD_REQUEST, array{error: string}, array{}>|DataResponse<Http::STATUS_UNAUTHORIZED, array{error: string}, array{}>|DataResponse<Http::STATUS_FORBIDDEN, array{error: string}, array{}>|DataResponse<Http::STATUS_NOT_FOUND, array{error: string}, array{}>
 	 */
 	#[NoAdminRequired]
@@ -472,6 +482,8 @@ class AppointmentController extends Controller {
 		?int $maxAttendees = null,
 		?bool $waitlistEnabled = null,
 		?bool $isAllDay = null,
+		?bool $isPublic = null,
+		?string $publicDescription = null,
 	): DataResponse {
 		$user = $this->userSession->getUser();
 		if (!$user) {
@@ -492,6 +504,7 @@ class AppointmentController extends Controller {
 					$user->getUID(), $visibleUsers, $visibleGroups, $visibleTeams,
 					$deadlineUpdate, $organizers, $location, $categoryId, $createTalkRoom,
 					$allowMaybe, $maxAttendees, $waitlistEnabled, $isAllDay,
+					$isPublic, $publicDescription,
 				);
 
 				// Sync attachments across all affected appointments
@@ -512,6 +525,7 @@ class AppointmentController extends Controller {
 					$user->getUID(), $visibleUsers, $visibleGroups, $visibleTeams,
 					$deadlineUpdate, $organizers, $location, $categoryId, $createTalkRoom,
 					$allowMaybe, $maxAttendees, $waitlistEnabled, $isAllDay,
+					$isPublic, $publicDescription,
 				);
 				$this->syncAttachments($id, $attachments, $user->getUID());
 				return new DataResponse($this->appointmentService->serializeAppointment($updatedAppointments[0]));
@@ -522,6 +536,7 @@ class AppointmentController extends Controller {
 				$user->getUID(), $visibleUsers, $visibleGroups, $visibleTeams,
 				$deadlineUpdate, $organizers, $location, $categoryId, $createTalkRoom,
 				$allowMaybe, $maxAttendees, $waitlistEnabled, $isAllDay,
+				$isPublic, $publicDescription,
 			);
 
 			$this->syncAttachments($id, $attachments, $user->getUID());
@@ -1101,6 +1116,7 @@ class AppointmentController extends Controller {
 			'canSeeAllAppointments' => $this->permissionService->canSeeAllAppointments($user->getUID()),
 			'canSeeTeamVacations' => $this->permissionService->canSeeTeamVacations($user->getUID()),
 			'canExport' => $this->permissionService->canExport($user->getUID()),
+			'canPublishAppointments' => $this->permissionService->canPublishAppointments($user->getUID()),
 		]);
 	}
 
@@ -1230,6 +1246,10 @@ class AppointmentController extends Controller {
 			// POST /appointments/{id}/cancel takes an optional reason, and
 			// appointments carry it back as cancelReason.
 			'cancellationReason' => true,
+			// The admin switched the public website feed on, so appointments take
+			// isPublic/publicDescription. Clients show the switch only with this
+			// flag and getPermissions.canPublishAppointments.
+			'publicEvents' => $this->configService->isPublicEventsEnabled(),
 		]);
 	}
 

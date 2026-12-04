@@ -36,6 +36,8 @@ namespace OCA\Attendance;
  *   maxAttendees: ?int,
  *   waitlistEnabled: bool,
  *   isAllDay: bool,
+ *   isPublic: bool,
+ *   publicDescription: ?string,
  *   occupancy: int,
  *   isFull: bool,
  * }
@@ -172,6 +174,8 @@ namespace OCA\Attendance;
  *   maxAttendees?: int,
  *   waitlistEnabled?: bool,
  *   isAllDay?: bool,
+ *   isPublic?: bool,
+ *   publicDescription?: string,
  * }
  * @psalm-type AttendanceAudienceRef = array{id: string, label: string, type: string, isGuest?: bool}
  * @psalm-type AttendanceDirectoryEntry = array{id: string, label: string, type: string, icon: string, isGuest: bool}
@@ -201,6 +205,7 @@ namespace OCA\Attendance;
  *   waitlistEnabled: ?bool,
  *   allowMaybe: ?bool,
  *   sendNotification: ?bool,
+ *   isPublic: ?bool,
  *   visibleUsers: list<AttendanceAudienceRef>,
  *   visibleGroups: list<AttendanceAudienceRef>,
  *   visibleTeams: list<AttendanceAudienceRef>,
@@ -215,6 +220,7 @@ namespace OCA\Attendance;
  *   waitlistEnabled?: ?bool,
  *   allowMaybe?: ?bool,
  *   sendNotification?: ?bool,
+ *   isPublic?: ?bool,
  *   visibleUsers?: list<string>,
  *   visibleGroups?: list<string>,
  *   visibleTeams?: list<string>,
@@ -263,6 +269,7 @@ namespace OCA\Attendance;
  *   canSeeAllAppointments: bool,
  *   canSeeTeamVacations: bool,
  *   canExport: bool,
+ *   canPublishAppointments: bool,
  * }
  * @psalm-type AttendanceIcalFeed = array{
  *   feedUrl: string,
@@ -306,6 +313,7 @@ namespace OCA\Attendance;
  *   userProfiles: bool,
  *   organizerCalendar: bool,
  *   cancellationReason: bool,
+ *   publicEvents: bool,
  * }
  * @psalm-type AttendanceAuditUserRef = array{
  *   userId: string,
@@ -368,6 +376,10 @@ namespace OCA\Attendance;
  *   enabled: bool,
  *   visibility: string,
  * }
+ * @psalm-type AttendanceAdminPublicEventsConfig = array{
+ *   enabled: bool,
+ *   urls: AttendancePublicEventsUrls,
+ * }
  * @psalm-type AttendanceAdminConfig = array{
  *   whitelistedGroups: list<string>,
  *   whitelistedTeams: list<AttendanceTeamOption>,
@@ -383,6 +395,7 @@ namespace OCA\Attendance;
  *   pushEnabled: bool,
  *   mobileAppBannerEnabled: bool,
  *   bookingEnabled: bool,
+ *   publicEvents: AttendanceAdminPublicEventsConfig,
  *   allowMaybe: bool,
  *   commentRequiredForDecline: bool,
  *   selfCheckinWindowMinutes: int,
@@ -596,6 +609,27 @@ namespace OCA\Attendance;
  *   displayName: string,
  *   isGuest: bool,
  *   entries: list<AttendanceStatisticsPersonEntry>,
+ * }
+ * @psalm-type AttendancePublicEvent = array{
+ *   id: int,
+ *   title: string,
+ *   start: string,
+ *   end: string,
+ *   allDay: bool,
+ *   timeZone: string,
+ *   location: ?string,
+ *   category: ?string,
+ *   description: ?string,
+ *   cancelled: bool,
+ * }
+ * @psalm-type AttendancePublicEvents = array{
+ *   events: list<AttendancePublicEvent>,
+ *   labels: array{cancelled: string, allDay: string, empty: string},
+ * }
+ * @psalm-type AttendancePublicEventsUrls = array{
+ *   json: string,
+ *   ics: string,
+ *   script: string,
  * }
  */
 class ResponseDefinitions {

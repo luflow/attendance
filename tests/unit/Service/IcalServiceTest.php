@@ -454,4 +454,32 @@ class IcalServiceTest extends TestCase {
 
 		$this->assertStringNotContainsString('BEGIN:VEVENT', $ics);
 	}
+
+	public function testPublicFeedShowsOnlyWhatTheWebsiteMaySee(): void {
+		$appointment = $this->appointment();
+		$appointment->setDescription('Internal: bring the keys');
+		$appointment->setPublicDescription('Free entry');
+		$appointment->setLocation('Town hall');
+
+		$ics = IcalService::unfoldIcalContent($this->service->generatePublicFeed([$appointment], $this->l10n()));
+
+		$this->assertContains('UID:attendance-public-5@example.test', $ics);
+		$this->assertContains('SUMMARY:Team sync', $ics);
+		$this->assertContains('DESCRIPTION:Free entry', $ics);
+		$this->assertContains('LOCATION:Town hall', $ics);
+		$this->assertContains('STATUS:CONFIRMED', $ics);
+		$this->assertEmpty(preg_grep('/^URL:|Internal/', $ics));
+	}
+
+	public function testPublicFeedMarksACancelledAppointment(): void {
+		$appointment = $this->appointment();
+		$appointment->setCancelledAt('2026-07-10 12:00:00');
+		$appointment->setCancelReason('Conductor is ill');
+
+		$ics = IcalService::unfoldIcalContent($this->service->generatePublicFeed([$appointment], $this->l10n()));
+
+		$this->assertContains('SUMMARY:Cancelled: Team sync', $ics);
+		$this->assertContains('STATUS:CANCELLED', $ics);
+		$this->assertEmpty(preg_grep('/Conductor/', $ics));
+	}
 }

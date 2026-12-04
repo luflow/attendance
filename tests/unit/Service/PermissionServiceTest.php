@@ -893,6 +893,32 @@ class PermissionServiceTest extends TestCase {
 		$this->assertFalse($this->service->canExport('guestuser'));
 	}
 
+	public function testEveryoneMayPublishByDefault(): void {
+		$this->guestService->method('isGuestUser')->willReturn(false);
+		$this->configValues([]);
+
+		$this->assertSame(PermissionService::MODE_ALL, $this->service->getModeForPermission(PermissionService::PERMISSION_PUBLISH_APPOINTMENTS));
+		$this->assertTrue($this->service->canPublishAppointments('alice'));
+	}
+
+	public function testPublishingCanBeNarrowedToGroups(): void {
+		$this->guestService->method('isGuestUser')->willReturn(false);
+		$this->configValues([
+			'permission_publish_appointments_mode' => 'groups',
+			'permission_publish_appointments' => '["press"]',
+		]);
+		$this->userInGroups('alice', ['choir']);
+
+		$this->assertFalse($this->service->canPublishAppointments('alice'));
+	}
+
+	public function testGuestsNeverPublish(): void {
+		$this->guestService->method('isGuestUser')->with('guestuser')->willReturn(true);
+		$this->configValues(['permission_publish_appointments_mode' => 'all']);
+
+		$this->assertFalse($this->service->canPublishAppointments('guestuser'));
+	}
+
 	public function testAdminUsersAreTheEnabledMembersOfTheAdminGroup(): void {
 		$users = [];
 		foreach (['alice' => true, 'former' => false, 'bob' => true] as $uid => $enabled) {

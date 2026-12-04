@@ -249,6 +249,33 @@ class IcalService {
 		return $this->foldIcalContent($output);
 	}
 
+	/**
+	 * The website calendar: only what organizers released, described only by
+	 * the public description, and without a link into the app.
+	 *
+	 * @param list<Appointment> $appointments
+	 */
+	public function generatePublicFeed(array $appointments, IL10N $l): string {
+		$domain = $this->uidDomain();
+		$output = $this->calendarHeader($l->t('Appointments') . ' – ' . $this->instanceName());
+
+		foreach ($appointments as $appointment) {
+			$output .= $this->renderVEvent(
+				$appointment,
+				'attendance-public-' . $appointment->getId() . '@' . $domain,
+				self::cancelledSummary($appointment, $appointment->getName(), $l),
+				$appointment->getPublicDescription() ?? '',
+				[],
+				$appointment->isCancelled() ? 'TRANSPARENT' : 'OPAQUE',
+				null,
+			);
+		}
+
+		$output .= "END:VCALENDAR\r\n";
+
+		return $this->foldIcalContent($output);
+	}
+
 	public function getFeedUrl(IcalToken $token): string {
 		return $this->urlGenerator->linkToRouteAbsolute('attendance.ical.feed', [
 			'token' => $token->getToken()
@@ -353,9 +380,8 @@ class IcalService {
 		// poll, so this flows through to subscribers automatically.
 		if ($appointment->isCancelled()) {
 			$transp = 'TRANSPARENT';
-			// TRANSLATORS Prefix on the calendar event title of an appointment that was called off (German "Abgesagt", not "Abgebrochen").
-			$summary = $l->t('Cancelled') . ': ' . $summary;
 		}
+		$summary = self::cancelledSummary($appointment, $summary, $l);
 
 		// Build description (use double quotes for actual newlines)
 		$descriptionParts = $this->cancelReasonLines($appointment, $l);
@@ -410,6 +436,7 @@ class IcalService {
 			$description,
 			$response !== null ? [$response] : [],
 			$transp,
+			$this->getAppointmentUrl($appointment->getId()),
 			array_values($attachmentUrls),
 			$alarms,
 		);
@@ -432,9 +459,7 @@ class IcalService {
 			$summary .= ' (' . $counts['yes'] . ' ✓ · ' . $counts['no'] . ' ✗ · ' . $counts['maybe'] . ' ?)';
 		}
 
-		if ($appointment->isCancelled()) {
-			$summary = $l->t('Cancelled') . ': ' . $summary;
-		}
+		$summary = self::cancelledSummary($appointment, $summary, $l);
 
 		$descriptionParts = $this->cancelReasonLines($appointment, $l);
 		$appointmentDescription = trim($appointment->getDescription() ?? '');
@@ -459,7 +484,16 @@ class IcalService {
 			implode("\n\n", $descriptionParts),
 			$responses,
 			'TRANSPARENT',
+			$this->getAppointmentUrl($appointment->getId()),
 		);
+	}
+
+	private static function cancelledSummary(Appointment $appointment, string $summary, IL10N $l): string {
+		if (!$appointment->isCancelled()) {
+			return $summary;
+		}
+		// TRANSLATORS Prefix on the calendar event title of an appointment that was called off (German "Abgesagt", not "Abgebrochen").
+		return $l->t('Cancelled') . ': ' . $summary;
 	}
 
 	/**
@@ -489,7 +523,7 @@ class IcalService {
 	}
 
 	/**
-	 * The VEVENT envelope both feeds share: revision, times, place, category and link.
+	 * The VEVENT envelope every feed shares: revision, times, place, category and, where given, a link.
 	 *
 	 * @param list<AttendanceResponse> $responses The answers this event shows; each one is a revision of it
 	 * @param list<string> $attachmentUrls
@@ -502,6 +536,7 @@ class IcalService {
 		string $description,
 		array $responses,
 		string $transp,
+		?string $url,
 		array $attachmentUrls = [],
 		array $alarmTriggers = [],
 	): string {
@@ -548,7 +583,9 @@ class IcalService {
 		if ($categoryName !== null) {
 			$output .= 'CATEGORIES:' . self::escapeIcalText($categoryName) . "\r\n";
 		}
-		$output .= 'URL:' . $this->getAppointmentUrl($appointment->getId()) . "\r\n";
+		if ($url !== null) {
+			$output .= 'URL:' . $url . "\r\n";
+		}
 		$output .= 'STATUS:' . ($appointment->isCancelled() ? 'CANCELLED' : 'CONFIRMED') . "\r\n";
 		$output .= 'TRANSP:' . $transp . "\r\n";
 

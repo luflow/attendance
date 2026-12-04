@@ -13,6 +13,7 @@ use OCA\Attendance\Service\GuestService;
 use OCA\Attendance\Service\NotificationService;
 use OCA\Attendance\Service\OrgCalendarSyncService;
 use OCA\Attendance\Service\PermissionService;
+use OCA\Attendance\Service\PublicEventsService;
 use OCA\Attendance\Service\VacationCalendarSyncService;
 use OCA\Attendance\Service\VisibilityService;
 use OCP\App\IAppManager;
@@ -63,6 +64,7 @@ class AdminController extends Controller {
 		CalendarService $calendarService,
 		OrgCalendarSyncService $orgCalendarSyncService,
 		VacationCalendarSyncService $vacationCalendarSyncService,
+		private PublicEventsService $publicEventsService,
 	) {
 		parent::__construct($appName, $request);
 		$this->userSession = $userSession;
@@ -183,6 +185,10 @@ class AdminController extends Controller {
 					'pushEnabled' => $this->configService->isPushEnabled(),
 					'mobileAppBannerEnabled' => $this->configService->isMobileAppBannerEnabled(),
 					'bookingEnabled' => $this->configService->isBookingEnabled(),
+					'publicEvents' => [
+						'enabled' => $this->configService->isPublicEventsEnabled(),
+						'urls' => $this->publicEventsService->urls(),
+					],
 					'allowMaybe' => $this->configService->isMaybeAllowed(),
 					'commentRequiredForDecline' => $this->configService->isCommentRequiredForDecline(),
 					'selfCheckinWindowMinutes' => $this->configService->getSelfCheckinWindowMinutes(),
@@ -227,6 +233,7 @@ class AdminController extends Controller {
 	 * @param ?bool $pushEnabled Whether push notifications are enabled
 	 * @param ?bool $mobileAppBannerEnabled Whether the mobile app promotion banner is enabled
 	 * @param ?bool $bookingEnabled Whether the booking / planning feature is enabled
+	 * @param ?array{enabled?: bool} $publicEvents Public website feed settings (master switch)
 	 * @param ?bool $allowMaybe Whether appointments offer "Maybe" where they have no override of their own
 	 * @param ?bool $commentRequiredForDecline Whether members have to add a comment when they answer "No" or "Maybe"
 	 * @param ?int $selfCheckinWindowMinutes Minutes before appointment start that self-check-in opens
@@ -252,6 +259,7 @@ class AdminController extends Controller {
 		?bool $pushEnabled = null,
 		?bool $mobileAppBannerEnabled = null,
 		?bool $bookingEnabled = null,
+		?array $publicEvents = null,
 		?bool $allowMaybe = null,
 		?bool $commentRequiredForDecline = null,
 		?int $selfCheckinWindowMinutes = null,
@@ -329,6 +337,10 @@ class AdminController extends Controller {
 
 			if ($bookingEnabled !== null) {
 				$this->configService->setBookingEnabled($bookingEnabled);
+			}
+
+			if (isset($publicEvents['enabled'])) {
+				$this->configService->setPublicEventsEnabled($publicEvents['enabled']);
 			}
 
 			if ($allowMaybe !== null) {

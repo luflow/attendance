@@ -63,6 +63,7 @@
                     "pushEnabled",
                     "mobileAppBannerEnabled",
                     "bookingEnabled",
+                    "publicEvents",
                     "allowMaybe",
                     "commentRequiredForDecline",
                     "selfCheckinWindowMinutes",
@@ -119,6 +120,9 @@
                     "bookingEnabled": {
                         "type": "boolean"
                     },
+                    "publicEvents": {
+                        "$ref": "#/components/schemas/AdminPublicEventsConfig"
+                    },
                     "allowMaybe": {
                         "type": "boolean"
                     },
@@ -162,6 +166,21 @@
                     },
                     "summary": {
                         "type": "boolean"
+                    }
+                }
+            },
+            "AdminPublicEventsConfig": {
+                "type": "object",
+                "required": [
+                    "enabled",
+                    "urls"
+                ],
+                "properties": {
+                    "enabled": {
+                        "type": "boolean"
+                    },
+                    "urls": {
+                        "$ref": "#/components/schemas/PublicEventsUrls"
                     }
                 }
             },
@@ -308,7 +327,8 @@
                     "allDay",
                     "userProfiles",
                     "organizerCalendar",
-                    "cancellationReason"
+                    "cancellationReason",
+                    "publicEvents"
                 ],
                 "properties": {
                     "calendarAvailable": {
@@ -415,6 +435,9 @@
                     },
                     "cancellationReason": {
                         "type": "boolean"
+                    },
+                    "publicEvents": {
+                        "type": "boolean"
                     }
                 }
             },
@@ -459,6 +482,7 @@
                     "waitlistEnabled",
                     "allowMaybe",
                     "sendNotification",
+                    "isPublic",
                     "visibleUsers",
                     "visibleGroups",
                     "visibleTeams"
@@ -496,6 +520,10 @@
                         "nullable": true
                     },
                     "sendNotification": {
+                        "type": "boolean",
+                        "nullable": true
+                    },
+                    "isPublic": {
                         "type": "boolean",
                         "nullable": true
                     },
@@ -554,6 +582,10 @@
                         "nullable": true
                     },
                     "sendNotification": {
+                        "type": "boolean",
+                        "nullable": true
+                    },
+                    "isPublic": {
                         "type": "boolean",
                         "nullable": true
                     },
@@ -747,6 +779,25 @@
                 "type": "object",
                 "additionalProperties": {
                     "$ref": "#/components/schemas/PermissionSetting"
+                }
+            },
+            "PublicEventsUrls": {
+                "type": "object",
+                "required": [
+                    "json",
+                    "ics",
+                    "script"
+                ],
+                "properties": {
+                    "json": {
+                        "type": "string"
+                    },
+                    "ics": {
+                        "type": "string"
+                    },
+                    "script": {
+                        "type": "string"
+                    }
                 }
             },
             "TeamOption": {
@@ -1129,6 +1180,17 @@
                                         "nullable": true,
                                         "default": null,
                                         "description": "Whether the booking / planning feature is enabled"
+                                    },
+                                    "publicEvents": {
+                                        "type": "object",
+                                        "nullable": true,
+                                        "default": null,
+                                        "description": "Public website feed settings (master switch)",
+                                        "properties": {
+                                            "enabled": {
+                                                "type": "boolean"
+                                            }
+                                        }
                                     },
                                     "allowMaybe": {
                                         "type": "boolean",
@@ -1796,7 +1858,7 @@
                                     "template": {
                                         "nullable": true,
                                         "default": null,
-                                        "description": "What a new appointment of this category starts with: name, description, location, relative response deadline, attendance limit and waitlist, \"Maybe\", notification and access restriction — each optional",
+                                        "description": "What a new appointment of this category starts with: name, description, location, relative response deadline, attendance limit and waitlist, \"Maybe\", notification, website listing and access restriction — each optional",
                                         "allOf": [
                                             {
                                                 "$ref": "#/components/schemas/CategoryTemplateInput"
@@ -1944,7 +2006,7 @@
                                     "template": {
                                         "nullable": true,
                                         "default": null,
-                                        "description": "What a new appointment of this category starts with: name, description, location, relative response deadline, attendance limit and waitlist, \"Maybe\", notification and access restriction — each optional. Omit to keep the stored template, send it empty to remove it",
+                                        "description": "What a new appointment of this category starts with: name, description, location, relative response deadline, attendance limit and waitlist, \"Maybe\", notification, website listing and access restriction — each optional. Omit to keep the stored template, send it empty to remove it",
                                         "allOf": [
                                             {
                                                 "$ref": "#/components/schemas/CategoryTemplateInput"
@@ -2218,6 +2280,10 @@
         }
     },
     "tags": [
+        {
+            "name": "public_events",
+            "description": "The appointments organizers released for a public website, readable without a login once the admin switched the feed on."
+        },
         {
             "name": "calendar",
             "description": "Controller for calendar integration (importing events)."

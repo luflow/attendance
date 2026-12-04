@@ -63,6 +63,7 @@
                     "pushEnabled",
                     "mobileAppBannerEnabled",
                     "bookingEnabled",
+                    "publicEvents",
                     "allowMaybe",
                     "commentRequiredForDecline",
                     "selfCheckinWindowMinutes",
@@ -119,6 +120,9 @@
                     "bookingEnabled": {
                         "type": "boolean"
                     },
+                    "publicEvents": {
+                        "$ref": "#/components/schemas/AdminPublicEventsConfig"
+                    },
                     "allowMaybe": {
                         "type": "boolean"
                     },
@@ -162,6 +166,21 @@
                     },
                     "summary": {
                         "type": "boolean"
+                    }
+                }
+            },
+            "AdminPublicEventsConfig": {
+                "type": "object",
+                "required": [
+                    "enabled",
+                    "urls"
+                ],
+                "properties": {
+                    "enabled": {
+                        "type": "boolean"
+                    },
+                    "urls": {
+                        "$ref": "#/components/schemas/PublicEventsUrls"
                     }
                 }
             },
@@ -282,6 +301,8 @@
                     "maxAttendees",
                     "waitlistEnabled",
                     "isAllDay",
+                    "isPublic",
+                    "publicDescription",
                     "occupancy",
                     "isFull"
                 ],
@@ -404,6 +425,13 @@
                     },
                     "isAllDay": {
                         "type": "boolean"
+                    },
+                    "isPublic": {
+                        "type": "boolean"
+                    },
+                    "publicDescription": {
+                        "type": "string",
+                        "nullable": true
                     },
                     "occupancy": {
                         "type": "integer",
@@ -843,6 +871,12 @@
                     },
                     "isAllDay": {
                         "type": "boolean"
+                    },
+                    "isPublic": {
+                        "type": "boolean"
+                    },
+                    "publicDescription": {
+                        "type": "string"
                     }
                 }
             },
@@ -883,7 +917,8 @@
                     "allDay",
                     "userProfiles",
                     "organizerCalendar",
-                    "cancellationReason"
+                    "cancellationReason",
+                    "publicEvents"
                 ],
                 "properties": {
                     "calendarAvailable": {
@@ -990,6 +1025,9 @@
                     },
                     "cancellationReason": {
                         "type": "boolean"
+                    },
+                    "publicEvents": {
+                        "type": "boolean"
                     }
                 }
             },
@@ -1034,6 +1072,7 @@
                     "waitlistEnabled",
                     "allowMaybe",
                     "sendNotification",
+                    "isPublic",
                     "visibleUsers",
                     "visibleGroups",
                     "visibleTeams"
@@ -1071,6 +1110,10 @@
                         "nullable": true
                     },
                     "sendNotification": {
+                        "type": "boolean",
+                        "nullable": true
+                    },
+                    "isPublic": {
                         "type": "boolean",
                         "nullable": true
                     },
@@ -1129,6 +1172,10 @@
                         "nullable": true
                     },
                     "sendNotification": {
+                        "type": "boolean",
+                        "nullable": true
+                    },
+                    "isPublic": {
                         "type": "boolean",
                         "nullable": true
                     },
@@ -1637,6 +1684,110 @@
                     },
                     "complete": {
                         "type": "boolean"
+                    }
+                }
+            },
+            "PublicEvent": {
+                "type": "object",
+                "required": [
+                    "id",
+                    "title",
+                    "start",
+                    "end",
+                    "allDay",
+                    "timeZone",
+                    "location",
+                    "category",
+                    "description",
+                    "cancelled"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "title": {
+                        "type": "string"
+                    },
+                    "start": {
+                        "type": "string"
+                    },
+                    "end": {
+                        "type": "string"
+                    },
+                    "allDay": {
+                        "type": "boolean"
+                    },
+                    "timeZone": {
+                        "type": "string"
+                    },
+                    "location": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "category": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "description": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "cancelled": {
+                        "type": "boolean"
+                    }
+                }
+            },
+            "PublicEvents": {
+                "type": "object",
+                "required": [
+                    "events",
+                    "labels"
+                ],
+                "properties": {
+                    "events": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/PublicEvent"
+                        }
+                    },
+                    "labels": {
+                        "type": "object",
+                        "required": [
+                            "cancelled",
+                            "allDay",
+                            "empty"
+                        ],
+                        "properties": {
+                            "cancelled": {
+                                "type": "string"
+                            },
+                            "allDay": {
+                                "type": "string"
+                            },
+                            "empty": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            },
+            "PublicEventsUrls": {
+                "type": "object",
+                "required": [
+                    "json",
+                    "ics",
+                    "script"
+                ],
+                "properties": {
+                    "json": {
+                        "type": "string"
+                    },
+                    "ics": {
+                        "type": "string"
+                    },
+                    "script": {
+                        "type": "string"
                     }
                 }
             },
@@ -2676,7 +2827,8 @@
                     "canSeeIndividualResponses",
                     "canSeeAllAppointments",
                     "canSeeTeamVacations",
-                    "canExport"
+                    "canExport",
+                    "canPublishAppointments"
                 ],
                 "properties": {
                     "canManageAppointments": {
@@ -2716,6 +2868,9 @@
                         "type": "boolean"
                     },
                     "canExport": {
+                        "type": "boolean"
+                    },
+                    "canPublishAppointments": {
                         "type": "boolean"
                     }
                 }
@@ -3219,6 +3374,17 @@
                                         "type": "boolean",
                                         "default": false,
                                         "description": "Whole days instead of times: start is the midnight the first day begins, end the midnight after the last day"
+                                    },
+                                    "isPublic": {
+                                        "type": "boolean",
+                                        "default": false,
+                                        "description": "Show the appointment on the public website feed; needs the publish_appointments permission"
+                                    },
+                                    "publicDescription": {
+                                        "type": "string",
+                                        "nullable": true,
+                                        "default": null,
+                                        "description": "Plain text the website shows instead of the description; empty shows none"
                                     }
                                 }
                             }
@@ -3956,6 +4122,18 @@
                                         "nullable": true,
                                         "default": null,
                                         "description": "Whole days instead of times; null keeps it as long as start and end stay the same, and clears it once they move"
+                                    },
+                                    "isPublic": {
+                                        "type": "boolean",
+                                        "nullable": true,
+                                        "default": null,
+                                        "description": "Show the appointment on the public website feed, or null to leave unchanged; changing it needs the publish_appointments permission"
+                                    },
+                                    "publicDescription": {
+                                        "type": "string",
+                                        "nullable": true,
+                                        "default": null,
+                                        "description": "Plain text the website shows instead of the description; null leaves it unchanged, empty clears it"
                                     }
                                 }
                             }
@@ -9318,6 +9496,90 @@
                 }
             }
         },
+        "/index.php/apps/attendance/public/events.json": {
+            "get": {
+                "operationId": "public_events-index",
+                "summary": "Upcoming appointments released for the public website",
+                "description": "Readable from any origin, so a website can load it straight from the visitor's browser. Times carry the offset of the zone the appointment was entered in; all-day appointments have bare dates, `end` being the last day.",
+                "tags": [
+                    "public_events"
+                ],
+                "security": [
+                    {},
+                    {
+                        "bearer_auth": []
+                    },
+                    {
+                        "basic_auth": []
+                    }
+                ],
+                "parameters": [
+                    {
+                        "name": "category",
+                        "in": "query",
+                        "description": "Only appointments of this category",
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64",
+                            "nullable": true,
+                            "default": null
+                        }
+                    },
+                    {
+                        "name": "limit",
+                        "in": "query",
+                        "description": "At most this many appointments",
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64",
+                            "default": 50,
+                            "minimum": 1,
+                            "maximum": 200
+                        }
+                    },
+                    {
+                        "name": "lang",
+                        "in": "query",
+                        "description": "Language of the labels, e.g. `de`; the server default otherwise",
+                        "schema": {
+                            "type": "string",
+                            "nullable": true,
+                            "default": null
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Appointments returned",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PublicEvents"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "The public feed is switched off",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "error"
+                                    ],
+                                    "properties": {
+                                        "error": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/index.php/apps/attendance/api/calendar/available": {
             "get": {
                 "operationId": "calendar-is-available",
@@ -10238,6 +10500,17 @@
                                         "default": null,
                                         "description": "Whether the booking / planning feature is enabled"
                                     },
+                                    "publicEvents": {
+                                        "type": "object",
+                                        "nullable": true,
+                                        "default": null,
+                                        "description": "Public website feed settings (master switch)",
+                                        "properties": {
+                                            "enabled": {
+                                                "type": "boolean"
+                                            }
+                                        }
+                                    },
                                     "allowMaybe": {
                                         "type": "boolean",
                                         "nullable": true,
@@ -10904,7 +11177,7 @@
                                     "template": {
                                         "nullable": true,
                                         "default": null,
-                                        "description": "What a new appointment of this category starts with: name, description, location, relative response deadline, attendance limit and waitlist, \"Maybe\", notification and access restriction — each optional",
+                                        "description": "What a new appointment of this category starts with: name, description, location, relative response deadline, attendance limit and waitlist, \"Maybe\", notification, website listing and access restriction — each optional",
                                         "allOf": [
                                             {
                                                 "$ref": "#/components/schemas/CategoryTemplateInput"
@@ -11052,7 +11325,7 @@
                                     "template": {
                                         "nullable": true,
                                         "default": null,
-                                        "description": "What a new appointment of this category starts with: name, description, location, relative response deadline, attendance limit and waitlist, \"Maybe\", notification and access restriction — each optional. Omit to keep the stored template, send it empty to remove it",
+                                        "description": "What a new appointment of this category starts with: name, description, location, relative response deadline, attendance limit and waitlist, \"Maybe\", notification, website listing and access restriction — each optional. Omit to keep the stored template, send it empty to remove it",
                                         "allOf": [
                                             {
                                                 "$ref": "#/components/schemas/CategoryTemplateInput"
@@ -11326,6 +11599,10 @@
         }
     },
     "tags": [
+        {
+            "name": "public_events",
+            "description": "The appointments organizers released for a public website, readable without a login once the admin switched the feed on."
+        },
         {
             "name": "calendar",
             "description": "Controller for calendar integration (importing events)."

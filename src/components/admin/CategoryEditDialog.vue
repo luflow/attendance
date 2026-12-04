@@ -85,6 +85,12 @@
 					data-test="checkbox-category-template-notify">
 					{{ t('attendance', 'Send notification') }}
 				</NcCheckboxRadioSwitch>
+				<NcCheckboxRadioSwitch
+					v-if="publicEventsEnabled"
+					v-model="draft.isPublic"
+					data-test="checkbox-category-template-public">
+					{{ t('attendance', 'Show on the website') }}
+				</NcCheckboxRadioSwitch>
 
 				<AudienceSelect
 					v-model="draft.audience"
@@ -130,6 +136,11 @@ const props = defineProps({
 		type: Boolean,
 		required: true,
 	},
+	// Without the website feed the switch is hidden; a stored preset is kept.
+	publicEventsEnabled: {
+		type: Boolean,
+		default: false,
+	},
 })
 
 const emit = defineEmits(['close', 'save'])
@@ -148,7 +159,7 @@ const deadlineUnits = computed(() => [
 
 // A switch starts like it does on a new appointment, and only a deviation is
 // stored — a checkbox cannot say "not preset", the usual setting says it.
-const DEFAULTS = { allowMaybe: props.instanceAllowsMaybe, sendNotification: false, waitlistEnabled: true }
+const DEFAULTS = { allowMaybe: props.instanceAllowsMaybe, sendNotification: false, waitlistEnabled: true, isPublic: false }
 function fromStored(value, usual) {
 	return typeof value === 'boolean' ? value : usual
 }
@@ -173,6 +184,7 @@ const draft = reactive({
 	waitlistEnabled: fromStored(template?.waitlistEnabled, DEFAULTS.waitlistEnabled),
 	allowMaybe: fromStored(template?.allowMaybe, DEFAULTS.allowMaybe),
 	sendNotification: fromStored(template?.sendNotification, DEFAULTS.sendNotification),
+	isPublic: fromStored(template?.isPublic, DEFAULTS.isPublic),
 	audience: toAudienceItems(template),
 })
 
@@ -198,6 +210,7 @@ function submit() {
 			waitlistEnabled: maxAttendees === null ? null : toStored(draft.waitlistEnabled, DEFAULTS.waitlistEnabled),
 			allowMaybe: toStored(draft.allowMaybe, DEFAULTS.allowMaybe),
 			sendNotification: toStored(draft.sendNotification, DEFAULTS.sendNotification),
+			isPublic: toStored(draft.isPublic, DEFAULTS.isPublic),
 			...toAudienceIds(draft.audience),
 		},
 	})

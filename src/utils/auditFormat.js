@@ -127,6 +127,9 @@ const FIELD_LABELS = {
 	// TRANSLATORS: Appointment field in the audit-log change list — the
 	// admin-managed category the appointment is classified under.
 	category: () => t('attendance', 'category'),
+	// TRANSLATORS: Appointment field in the audit-log change list — whether and
+	// with which text the appointment is shown on the organization's public website.
+	website: () => t('attendance', 'website listing'),
 }
 
 function fieldLabel(key) {

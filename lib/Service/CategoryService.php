@@ -143,7 +143,7 @@ class CategoryService {
 
 	/**
 	 * @param array<array-key, mixed> $template
-	 * @return array{name: string, description: string, location: string, responseDeadlineValue: ?int, responseDeadlineUnit: ?string, maxAttendees: ?int, waitlistEnabled: ?bool, allowMaybe: ?bool, sendNotification: ?bool, visibleUsers: list<string>, visibleGroups: list<string>, visibleTeams: list<string>}
+	 * @return array{name: string, description: string, location: string, responseDeadlineValue: ?int, responseDeadlineUnit: ?string, maxAttendees: ?int, waitlistEnabled: ?bool, allowMaybe: ?bool, sendNotification: ?bool, isPublic: ?bool, visibleUsers: list<string>, visibleGroups: list<string>, visibleTeams: list<string>}
 	 */
 	private function normalizeTemplate(array $template): array {
 		$deadlineValue = $this->positiveInt($template['responseDeadlineValue'] ?? null);
@@ -163,6 +163,7 @@ class CategoryService {
 			'waitlistEnabled' => $maxAttendees !== null ? $this->nullableBool($template['waitlistEnabled'] ?? null) : null,
 			'allowMaybe' => $this->nullableBool($template['allowMaybe'] ?? null),
 			'sendNotification' => $this->nullableBool($template['sendNotification'] ?? null),
+			'isPublic' => $this->nullableBool($template['isPublic'] ?? null),
 			'visibleUsers' => $this->idList($template['visibleUsers'] ?? null),
 			'visibleGroups' => $this->idList($template['visibleGroups'] ?? null),
 			'visibleTeams' => $this->idList($template['visibleTeams'] ?? null),

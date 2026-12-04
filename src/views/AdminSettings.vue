@@ -148,6 +148,7 @@
 				:category="editingCategory"
 				:saving="savingCategoryEdit"
 				:instanceAllowsMaybe="allowMaybe"
+				:publicEventsEnabled="publicEventsEnabled"
 				@close="cancelEditingCategory"
 				@save="saveEditingCategory" />
 
@@ -496,6 +497,38 @@
 				</template>
 			</NcSettingsSection>
 
+			<!-- TRANSLATORS: Admin settings section title. The section publishes chosen appointments on the organization's own public website (a choir's or club's homepage). -->
+			<NcSettingsSection id="website"
+				:name="t('attendance', 'Website')"
+				:description="t('attendance', 'List appointments on your public website, readable without a login. Only appointments switched to “Show on the website” appear — with name, time, location, category and the text written for the website, never responses or the description.')">
+				<NcCheckboxRadioSwitch v-model="publicEventsEnabled"
+					type="switch"
+					data-test="switch-public-events-enabled">
+					{{ t('attendance', 'Provide appointments for the website') }}
+				</NcCheckboxRadioSwitch>
+
+				<template v-if="publicEventsEnabled">
+					<div v-for="row in publicEventsRows" :key="row.id" class="subsection">
+						<h4>{{ row.title }}</h4>
+						<p class="hint-text">
+							{{ row.hint }}
+						</p>
+						<div class="copy-row">
+							<code class="copy-row__value" :data-test="`public-events-${row.id}`">{{ row.value }}</code>
+							<NcButton variant="secondary"
+								:aria-label="row.copyLabel"
+								:data-test="`button-copy-public-events-${row.id}`"
+								@click="row.copy(row.value)">
+								<template #icon>
+									<ContentCopy :size="20" />
+								</template>
+								{{ t('attendance', 'Copy') }}
+							</NcButton>
+						</div>
+					</div>
+				</template>
+			</NcSettingsSection>
+
 			<NcSettingsSection id="vacation-calendar"
 				:name="t('attendance', 'Vacation calendar')"
 				:description="t('attendance', 'Write the vacation periods of all members into a shared calendar, so everybody it is shared with sees who is away in the Calendar app.')">
@@ -653,8 +686,8 @@
 							<component :is="store.icon" :size="20" />
 							{{ store.longLabel }}
 						</label>
-						<div class="mobile-app-link__row">
-							<code class="mobile-app-link__url" :data-test="`input-${store.id}-store-url`">{{ store.url }}</code>
+						<div class="copy-row">
+							<code class="copy-row__value" :data-test="`input-${store.id}-store-url`">{{ store.url }}</code>
 							<NcButton variant="secondary"
 								:aria-label="t('attendance', 'Copy URL')"
 								:data-test="`button-copy-${store.id}-url`"
@@ -761,8 +794,8 @@
 					<NcNoteCard type="warning" data-test="guests-whitelist-warning">
 						{{ t('attendance', 'The Guests app is enabled but Attendance is not in its allowed apps list. Invited guests will not see this app.') }}
 					</NcNoteCard>
-					<div class="guests-occ-row">
-						<code class="guests-occ-row__command" data-test="input-guests-occ">{{ guestsWhitelistOccCommand }}</code>
+					<div class="copy-row guests-occ-row">
+						<code class="copy-row__value" data-test="input-guests-occ">{{ guestsWhitelistOccCommand }}</code>
 						<NcButton variant="secondary"
 							:aria-label="t('attendance', 'Copy occ command')"
 							data-test="button-copy-guests-occ"
@@ -878,6 +911,7 @@ const navSections = [
 	{ id: 'reminders', label: t('attendance', 'Appointment reminders') },
 	{ id: 'calendar-sync', label: t('attendance', 'Calendar sync') },
 	{ id: 'org-calendar', label: t('attendance', 'Organization calendar') },
+	{ id: 'website', label: t('attendance', 'Website') },
 	{ id: 'vacation-calendar', label: t('attendance', 'Vacation calendar') },
 	{ id: 'audit-log', label: t('attendance', 'Audit log') },
 	{ id: 'scheduling', label: t('attendance', 'Scheduling') },
@@ -1030,6 +1064,8 @@ const auditLogVisibility = ref('managers')
 const pushEnabled = ref(true)
 const mobileAppBannerEnabled = ref(true)
 const bookingEnabled = ref(false)
+const publicEventsEnabled = ref(false)
+const publicEventsUrls = ref({ json: '', ics: '', script: '' })
 const allowMaybe = ref(true)
 const commentRequiredForDecline = ref(false)
 const hideAccountEmail = ref(false)
@@ -1092,6 +1128,43 @@ function setNotificationEmailHintDismissed(dismissed) {
 }
 const guestsAppStoreUrl = 'https://apps.nextcloud.com/apps/guests'
 const guestsWhitelistOccCommand = 'occ config:app:set guests whitelist --value=$(occ config:app:get guests whitelist),attendance'
+
+// \x3C is "<": a literal closing script tag would end this SFC block.
+const publicEventsSnippet = computed(() => `<div class="attendance-events" data-feed="${publicEventsUrls.value.json}"></div>
+<script src="${publicEventsUrls.value.script}" defer>\x3C/script>`)
+
+function copyPublicEventsSnippet(snippet) {
+	return copyToClipboard(snippet, {
+		successMessage: window.t('attendance', 'Snippet copied'),
+		errorMessage: window.t('attendance', 'Failed to copy snippet'),
+	})
+}
+
+const publicEventsRows = computed(() => [
+	{
+		id: 'snippet',
+		title: t('attendance', 'Embed on your website'),
+		hint: t('attendance', 'Paste this snippet where the list should appear. It shows the upcoming appointments in the fonts and colors of your page.'),
+		value: publicEventsSnippet.value,
+		copy: copyPublicEventsSnippet,
+	},
+	{
+		id: 'ics',
+		title: t('attendance', 'Calendar subscription'),
+		hint: t('attendance', 'For calendar apps and website plugins that read iCal.'),
+		value: publicEventsUrls.value.ics,
+		copyLabel: t('attendance', 'Copy URL'),
+		copy: copyStoreUrl,
+	},
+	{
+		id: 'json',
+		title: t('attendance', 'Data for your own design'),
+		hint: t('attendance', 'The same appointments as JSON, for websites that build the list themselves.'),
+		value: publicEventsUrls.value.json,
+		copyLabel: t('attendance', 'Copy URL'),
+		copy: copyStoreUrl,
+	},
+])
 
 const schedulingSectionDescription = computed(() => {
 	// TRANSLATORS: Describes what the "Scheduling" switch below does — it's a capability being toggled on/off for managers ("this becomes possible"), not an instruction telling managers what to do.
@@ -1283,6 +1356,7 @@ autoSave(
 	() => ({ mobileAppBannerEnabled: mobileAppBannerEnabled.value }),
 )
 autoSave(bookingEnabled, 'bookingEnabled', () => ({ bookingEnabled: bookingEnabled.value }))
+autoSave(publicEventsEnabled, 'publicEvents', () => ({ publicEvents: { enabled: publicEventsEnabled.value } }))
 autoSave(allowMaybe, 'allowMaybe', () => ({ allowMaybe: allowMaybe.value }))
 autoSave(
 	commentRequiredForDecline,
@@ -1398,6 +1472,10 @@ async function loadSettings() {
 
 		// Load planning / booking setting (opt-in, defaults off)
 		bookingEnabled.value = config.bookingEnabled === true
+		publicEventsEnabled.value = config.publicEvents?.enabled === true
+		if (config.publicEvents?.urls) {
+			publicEventsUrls.value = config.publicEvents.urls
+		}
 		allowMaybe.value = config.allowMaybe !== false
 		commentRequiredForDecline.value = config.commentRequiredForDecline === true
 		hideAccountEmail.value = config.hideAccountEmail === true
@@ -1639,10 +1717,6 @@ onMounted(async () => {
 }
 
 .guests-occ-row {
-	display: flex;
-	align-items: center;
-	gap: 8px;
-	flex-wrap: wrap;
 	margin-top: 8px;
 }
 
@@ -1668,18 +1742,6 @@ onMounted(async () => {
 		font-size: 13px;
 		line-height: 1.5;
 	}
-}
-
-.guests-occ-row__command {
-	flex: 1 1 300px;
-	padding: 8px 12px;
-	background-color: var(--color-background-dark);
-	border: 1px solid var(--color-border);
-	border-radius: var(--border-radius);
-	font-family: monospace;
-	font-size: 12px;
-	word-break: break-all;
-	user-select: all;
 }
 
 .subsection {
@@ -1820,6 +1882,27 @@ onMounted(async () => {
 	gap: 8px;
 }
 
+.copy-row {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	flex-wrap: wrap;
+}
+
+.copy-row__value {
+	flex: 1 1 300px;
+	margin: 0;
+	padding: 8px 12px;
+	background-color: var(--color-background-dark);
+	border: 1px solid var(--color-border);
+	border-radius: var(--border-radius);
+	font-family: monospace;
+	font-size: 12px;
+	white-space: pre-wrap;
+	word-break: break-all;
+	user-select: all;
+}
+
 .mobile-app-links {
 	display: flex;
 	flex-direction: column;
@@ -1832,24 +1915,5 @@ onMounted(async () => {
 	gap: 8px;
 	margin-bottom: 6px;
 	font-weight: 600;
-}
-
-.mobile-app-link__row {
-	display: flex;
-	align-items: center;
-	gap: 8px;
-	flex-wrap: wrap;
-}
-
-.mobile-app-link__url {
-	flex: 1 1 300px;
-	padding: 8px 12px;
-	background-color: var(--color-background-dark);
-	border: 1px solid var(--color-border);
-	border-radius: var(--border-radius);
-	font-family: monospace;
-	font-size: 12px;
-	word-break: break-all;
-	user-select: all;
 }
 </style>

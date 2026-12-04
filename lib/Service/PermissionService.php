@@ -52,6 +52,7 @@ class PermissionService {
 	public const PERMISSION_SEE_ALL_APPOINTMENTS = 'see_all_appointments';
 	public const PERMISSION_SEE_TEAM_VACATIONS = 'see_team_vacations';
 	public const PERMISSION_EXPORT = 'export';
+	public const PERMISSION_PUBLISH_APPOINTMENTS = 'publish_appointments';
 
 	public const MODE_ALL = 'all';
 	public const MODE_GROUPS = 'groups';
@@ -74,6 +75,7 @@ class PermissionService {
 		self::PERMISSION_SEE_ALL_APPOINTMENTS,
 		self::PERMISSION_SEE_TEAM_VACATIONS,
 		self::PERMISSION_EXPORT,
+		self::PERMISSION_PUBLISH_APPOINTMENTS,
 	];
 
 	private const GUEST_BLOCKED_PERMISSIONS = [
@@ -85,6 +87,7 @@ class PermissionService {
 		self::PERMISSION_SEE_ALL_APPOINTMENTS,
 		self::PERMISSION_SEE_TEAM_VACATIONS,
 		self::PERMISSION_EXPORT,
+		self::PERMISSION_PUBLISH_APPOINTMENTS,
 	];
 
 	/**
@@ -437,6 +440,14 @@ class PermissionService {
 	 */
 	public function canExport(string $userId): bool {
 		return $this->hasPermission($userId, self::PERMISSION_EXPORT);
+	}
+
+	/**
+	 * Check if user may put appointments they can edit on the public website
+	 * feed, or take them off it.
+	 */
+	public function canPublishAppointments(string $userId): bool {
+		return $this->hasPermission($userId, self::PERMISSION_PUBLISH_APPOINTMENTS);
 	}
 
 	/**

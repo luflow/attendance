@@ -144,6 +144,33 @@ class AppointmentMapper extends QBMapper {
 	}
 
 	/**
+	 * Upcoming and running appointments released for the public website feed,
+	 * cancelled ones included: the feed tells visitors not to come.
+	 *
+	 * @return list<Appointment>
+	 */
+	public function findPublicUpcoming(?int $categoryId, int $limit): array {
+		$qb = $this->db->getQueryBuilder();
+
+		$qb->select('*')
+			->from($this->getTableName())
+			->where(
+				$qb->expr()->eq('is_active', $qb->createNamedParameter(1, IQueryBuilder::PARAM_INT)),
+				$qb->expr()->eq('is_public', $qb->createNamedParameter(true, IQueryBuilder::PARAM_BOOL)),
+				$qb->expr()->gte('end_datetime', $qb->createNamedParameter(gmdate('Y-m-d H:i:s'))),
+			)
+			->orderBy('start_datetime', 'ASC')
+			->addOrderBy('id', 'ASC')
+			->setMaxResults($limit);
+
+		if ($categoryId !== null) {
+			$qb->andWhere($qb->expr()->eq('category_id', $qb->createNamedParameter($categoryId, IQueryBuilder::PARAM_INT)));
+		}
+
+		return $this->findEntities($qb);
+	}
+
+	/**
 	 * Appointments that have not ended yet and touch the given UTC window
 	 * ('Y-m-d H:i:s' bounds).
 	 *

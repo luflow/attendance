@@ -106,6 +106,7 @@ class CategoryServiceTest extends TestCase {
 			'waitlistEnabled' => null,
 			'allowMaybe' => null,
 			'sendNotification' => null,
+			'isPublic' => null,
 			'visibleUsers' => ['alice'],
 			'visibleGroups' => ['choir'],
 			'visibleTeams' => [],
@@ -126,6 +127,7 @@ class CategoryServiceTest extends TestCase {
 			'waitlistEnabled' => false,
 			'allowMaybe' => false,
 			'sendNotification' => true,
+			'isPublic' => true,
 		])->getTemplate(), true);
 
 		$this->assertSame('Open air concert', $stored['name']);
@@ -136,6 +138,7 @@ class CategoryServiceTest extends TestCase {
 		$this->assertFalse($stored['waitlistEnabled']);
 		$this->assertFalse($stored['allowMaybe']);
 		$this->assertTrue($stored['sendNotification']);
+		$this->assertTrue($stored['isPublic']);
 	}
 
 	public function testATemplateWithOnlyAFalseSwitchIsStillATemplate(): void {
@@ -214,6 +217,7 @@ class CategoryServiceTest extends TestCase {
 				'waitlistEnabled' => null,
 				'allowMaybe' => null,
 				'sendNotification' => null,
+				'isPublic' => null,
 			] + $audience],
 			$this->service->serialize($category, true),
 		);

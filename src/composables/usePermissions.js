@@ -19,6 +19,7 @@ const DEFAULTS = {
 		canSeeAllAppointments: false,
 		canSeeTeamVacations: false,
 		canExport: false,
+		canPublishAppointments: false,
 	},
 	capabilities: {
 		calendarAvailable: false,
@@ -41,6 +42,7 @@ const DEFAULTS = {
 		allowMaybeDefault: true,
 		attendanceLimit: false,
 		commentRequiredForDecline: false,
+		publicEvents: false,
 	},
 	config: {
 		displayOrder: 'name_first',
@@ -102,6 +104,7 @@ export function usePermissions() {
 			state.permissions.canSeeAllAppointments = permissionsRes.data.canSeeAllAppointments === true
 			state.permissions.canSeeTeamVacations = permissionsRes.data.canSeeTeamVacations === true
 			state.permissions.canExport = permissionsRes.data.canExport === true
+			state.permissions.canPublishAppointments = permissionsRes.data.canPublishAppointments === true
 
 			state.capabilities.calendarAvailable = capabilitiesRes.data.calendarAvailable || false
 			state.capabilities.calendarSyncEnabled = capabilitiesRes.data.calendarSyncEnabled || false
@@ -123,6 +126,7 @@ export function usePermissions() {
 			state.capabilities.allowMaybeDefault = capabilitiesRes.data.allowMaybeDefault !== false
 			state.capabilities.attendanceLimit = capabilitiesRes.data.attendanceLimit === true
 			state.capabilities.commentRequiredForDecline = capabilitiesRes.data.commentRequiredForDecline === true
+			state.capabilities.publicEvents = capabilitiesRes.data.publicEvents === true
 
 			state.config.displayOrder = configRes.data.displayOrder || 'name_first'
 			state.config.mobileAppBannerEnabled = configRes.data.mobileAppBannerEnabled !== false
