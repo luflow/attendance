@@ -58,6 +58,7 @@ OC.L10N.register(
     "Welcome" : "Dobro došli",
     "Close" : "Zatvori",
     "Never" : "Nikad",
+    "Website" : "Sajt",
     "Link copied" : "Veza iskopirana",
     "Group by" : "Grupiši po",
     "Category" : "Kategorija",

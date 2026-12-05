@@ -2,6 +2,7 @@ OC.L10N.register(
     "attendance",
     {
     "Cancelled" : "Cancelado",
+    "All day" : "Todo el día",
     "Groups" : "Grupos",
     "Name" : "Nombre",
     "Total" : "Total",
@@ -71,7 +72,6 @@ OC.L10N.register(
     "Preview" : "Previsualizar",
     "or" : "o",
     "Category" : "Categoría",
-    "All day" : "Todo el día",
     "Unsaved changes" : "Cambios no guardados",
     "Confirm" : "Confirmar",
     "15 minutes before" : "15 minutos antes",

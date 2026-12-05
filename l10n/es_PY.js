@@ -3,6 +3,7 @@ OC.L10N.register(
     {
     "Cancelled" : "Cancelado",
     "Group" : "Grupo",
+    "All day" : "Todo el día",
     "Groups" : "Grupos",
     "Name" : "Nombre",
     "Total" : "Total",
@@ -70,7 +71,6 @@ OC.L10N.register(
     "Open" : "Abrir",
     "or" : "o",
     "Category" : "Categoría",
-    "All day" : "Todo el día",
     "Unsaved changes" : "Cambios no guardados",
     "Confirm" : "Confirmar",
     "15 minutes before" : "15 minutos antes",

@@ -61,6 +61,7 @@ OC.L10N.register(
     "Close" : "Zoumaachen",
     "Continue" : "Weider",
     "Never" : "Ni",
+    "Website" : "Websäit",
     "Privacy" : "Dateschutz",
     "Settings saved" : "Astellunge gespäichert",
     "Failed to save settings" : "Späichere vun den Astellunge feelgeschloen",
