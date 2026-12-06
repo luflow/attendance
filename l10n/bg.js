@@ -146,6 +146,7 @@ OC.L10N.register(
     "Continue" : "Продължаване",
     "Never" : "Никога",
     "Permissions" : "Права",
+    "Website" : "Уеб сайт",
     "Privacy" : "Поверителност",
     "Settings saved" : "Настройките са запазени",
     "Failed to save settings" : "Неуспешно запазване на настройките",

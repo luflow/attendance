@@ -154,6 +154,7 @@ OC.L10N.register(
     "Continue" : "متابعة",
     "Never" : "مُطلَقاً",
     "Permissions" : "الصلاحيّات",
+    "Website" : "صفحة الويب",
     "Privacy" : "الخصوصية",
     "Settings saved" : "تمّ حفظ الإعدادات",
     "Failed to save settings" : "فشل في حفظ الإعدادات",

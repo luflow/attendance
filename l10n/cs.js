@@ -391,6 +391,7 @@ OC.L10N.register(
     "_%n person_::_%n people_" : ["%n osoba","%n lidé","%n lidí","%n lidé"],
     "Setup wizard" : "Průvodce nastavením",
     "Permissions" : "Oprávnění",
+    "Website" : "Webová stránka",
     "Mobile apps" : "Mobilní aplikace",
     "Privacy" : "Soukromí",
     "Response summary teams" : "Týmy souhrnu odpovědí",

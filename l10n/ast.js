@@ -120,6 +120,7 @@ OC.L10N.register(
     "Never" : "Enxamás",
     "Guest" : "Convidáu",
     "Permissions" : "Permisos",
+    "Website" : "Sitiu web",
     "Privacy" : "Privacidá",
     "Settings saved" : "Guardóse la configuración",
     "Failed to save settings" : "Nun se pue guardar la configuración",

@@ -105,6 +105,7 @@ OC.L10N.register(
     "Never" : "Ніколі",
     "Guest" : "Госць",
     "Permissions" : "Дазволы",
+    "Website" : "Вэб-сайт",
     "Mobile apps" : "Мабільныя праграмы",
     "Privacy" : "Прыватнасць",
     "Settings saved" : "Налады захаваны",

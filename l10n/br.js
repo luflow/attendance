@@ -60,6 +60,7 @@ OC.L10N.register(
     "Close" : "Serriñ",
     "Continue" : "Kendec'hel",
     "Never" : "James",
+    "Website" : "Lec'hienn web",
     "Settings saved" : "Stummoù enrollet",
     "Link copied" : "Liamm eilet",
     "Preview" : "Ragwell",
