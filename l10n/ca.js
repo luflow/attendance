@@ -38,6 +38,7 @@ OC.L10N.register(
     "Not now" : "Ara no",
     "Active filters" : "Filtres actius",
     "No connection" : "Sense connexió",
+    "Last updated {time}" : "Darrera actualització {time}",
     "Subscribe" : "Subscriu-m'hi",
     "Subscription" : "Subscripció",
     "Active" : "Actiu",
@@ -52,6 +53,7 @@ OC.L10N.register(
     "Default" : "Per defecte",
     "Display name" : "Nom de visualització",
     "Done" : "Fet",
+    "Edit profile" : "Edita el perfil",
     "Email" : "Adreça de correu",
     "Groups (required)" : "Grups (obligatori)",
     "Invite" : "Invitació",
@@ -105,6 +107,7 @@ OC.L10N.register(
     "Show details" : "Mostra els detalls",
     "Closed" : "Tancat",
     "No activity yet" : "Encara no hi ha activitat",
+    "Reason (optional)" : "Motiu (opcional)",
     "Back" : "Torna",
     "_+{count} more_::_+{count} more_" : ["i {count} més","i {count} més"],
     "Show less" : "Mostra'n menys",
@@ -205,6 +208,7 @@ OC.L10N.register(
     "Automatic" : "Automàtic",
     "name" : "nom",
     "description" : "descripció",
-    "time" : "vegada"
+    "time" : "vegada",
+    "All groups" : "Tots els grups"
 },
 "nplurals=2; plural=(n != 1);");
