@@ -20,6 +20,7 @@ OC.L10N.register(
     "No response" : "Sense resposta",
     "Present" : "Obsequi",
     "Connect" : "Connecta",
+    "Start over" : "Torna a començar",
     "Add account" : "Afegeix un compte",
     "Let's go!" : "Anem!",
     "Settings" : "Paràmetres",
