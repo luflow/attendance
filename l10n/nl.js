@@ -172,6 +172,7 @@ OC.L10N.register(
     "OpenStreetMap" : "OpenStreetMap",
     "Questions?" : "Vragen?",
     "Send" : "Verzenden",
+    "Show QR code" : "QR-code tonen",
     "Sign in" : "Inloggen",
     "Skip" : "Overslaan",
     "Take photo" : "Neem foto",
