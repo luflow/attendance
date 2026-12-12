@@ -54,7 +54,7 @@
     "@playwright/test": "^1.65.1",
     "@vue/tsconfig": "^0.9.1",
     "eslint": "^10.16.0",
-    "sass-embedded": "^1.108.2",
+    "sass-embedded": "^1.109.0",
     "typescript": "^6.0.3",
     "vite": "^7.3.8"
   },
