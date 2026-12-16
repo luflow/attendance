@@ -3,7 +3,7 @@
     "It will not take place, so the time is yours again." : "Det blir inte av, så tiden är din igen.",
     "It will not take place. Reason: %1$s" : "Bokningen ställs in. Orsak: %1$s",
     "Appointment takes place after all: %1$s on %2$s" : "Tillfället blir ändå av: %1$s den %2$s",
-    "We have withdrawn the cancellation. If you have made other plans since, please update your response." : "Vi har återtagit inställningen. Om du har gjort andra planer sedan dess, uppdatera ditt svar.",
+    "We have withdrawn the cancellation. If you have made other plans since, please update your response." : "Vi har återtagit avbokningen. Om du har gjort andra planer sedan dess kan du uppdatera ditt svar.",
     "You are scheduled for %1$s on %2$s" : "Du är inbokad på %1$s den %2$s",
     "You have a place, so please plan to be there. Thanks for answering." : "Du har fått en plats, så planera att vara där. Tack för ditt svar.",
     "You are not scheduled for %1$s on %2$s" : "Du är inte inbokad på %1$s den %2$s",
