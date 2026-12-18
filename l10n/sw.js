@@ -171,6 +171,7 @@ OC.L10N.register(
     "Check-in summary" : "Muhtasari wa kuingia",
     "Show details" : "Onesha maelezo",
     "Imported from calendar" : "Imeingizwa kutoka kwenye kalenda",
+    "Closed" : "Imefungwa",
     "Please try again later." : "Tafadhali jaribu tena baadaye.",
     "No activity yet" : "Bado hakuna shughuli",
     "Reason (optional)" : "Sababu (ya hiari)",

@@ -70,6 +70,7 @@ OC.L10N.register(
     "Share link" : "Dalīt saiti",
     "Edit" : "Labot",
     "Show details" : "Rādīt informāciju",
+    "Closed" : "Aizvērta",
     "No activity yet" : "Vēl nav darbību",
     "Back" : "Atpakaļ",
     "_+{count} more_::_+{count} more_" : ["+ vēl {count}","+ vēl {count}","+ vēl {count}"],
