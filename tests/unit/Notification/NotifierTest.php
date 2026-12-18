@@ -275,6 +275,60 @@ class NotifierTest extends TestCase {
 		}
 	}
 
+	public function testActionButtonsUseTypePost(): void {
+		$capturedType = null;
+		$notification = $this->mockAppointmentNotification('appointment_reminder', [
+			'appointmentId' => 42,
+			'name' => 'Rehearsal',
+			'startDatetime' => '2030-08-01 18:00:00',
+		]);
+		$notification->method('createAction')->willReturnCallback(function () use (&$capturedType) {
+			$action = $this->createMock(IAction::class);
+			$action->method('setLabel')->willReturnSelf();
+			$action->method('setParsedLabel')->willReturnSelf();
+			$action->method('setPrimary')->willReturnSelf();
+			$action->method('setLink')->willReturnCallback(function (string $link, string $type) use (&$capturedType, $action) {
+				$capturedType = $type;
+				return $action;
+			});
+			return $action;
+		});
+
+		$this->notifier->prepare($notification, 'en');
+
+		$this->assertSame(IAction::TYPE_POST, $capturedType, 'Notification actions must use TYPE_POST for inline mobile responses');
+	}
+
+	public function testNoButtonIsSkippedWhenCommentIsRequired(): void {
+		$this->responsePolicyService->method('isCommentRequired')
+			->willReturnCallback(fn (string $r) => $r === 'no');
+
+		$notification = $this->mockAppointmentNotification('appointment_reminder', [
+			'appointmentId' => 42,
+			'name' => 'Rehearsal',
+			'startDatetime' => '2030-08-01 18:00:00',
+		]);
+		// Maybe is offered (setUp default) and not comment-required → yes + maybe = 2 buttons
+		$notification->expects($this->exactly(2))->method('addParsedAction');
+
+		$this->notifier->prepare($notification, 'en');
+	}
+
+	public function testMaybeButtonIsSkippedWhenCommentIsRequired(): void {
+		$this->responsePolicyService->method('isCommentRequired')
+			->willReturnCallback(fn (string $r) => $r === 'maybe');
+
+		$notification = $this->mockAppointmentNotification('appointment_reminder', [
+			'appointmentId' => 42,
+			'name' => 'Rehearsal',
+			'startDatetime' => '2030-08-01 18:00:00',
+		]);
+		// Maybe is comment-required → yes + no = 2 buttons
+		$notification->expects($this->exactly(2))->method('addParsedAction');
+
+		$this->notifier->prepare($notification, 'en');
+	}
+
 	public function testSeriesUpdateNotificationCountsAndDescribes(): void {
 		$notification = $this->mockAppointmentNotification('appointments_series_updated', [
 			'count' => 12,
