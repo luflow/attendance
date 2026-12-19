@@ -493,6 +493,7 @@ OC.L10N.register(
     "Guests" : "訪客",
     "App Store (iOS)" : "App Store (iOS)",
     "Google Play (Android)" : "Google Play (Android)",
+    "No grouping" : "不分組",
     "All groups" : "所有群組",
     "Unanswered" : "未回答"
 },
