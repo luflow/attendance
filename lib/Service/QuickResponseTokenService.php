@@ -118,6 +118,28 @@ class QuickResponseTokenService {
 	}
 
 	/**
+	 * Generate a direct POST URL for one-tap notification actions.
+	 *
+	 * All parameters are encoded as query params so the Nextcloud mobile app
+	 * can POST to the URL as-is — it sends no body for TYPE_POST actions.
+	 *
+	 * @param string $userId The user ID
+	 * @param int $appointmentId The appointment ID
+	 * @param string $response The response type (yes, no, maybe)
+	 * @return string The absolute URL targeting confirmResponse
+	 */
+	public function generateDirectConfirmUrl(string $userId, int $appointmentId, string $response): string {
+		$token = $this->generateToken($userId, $appointmentId, $response);
+
+		return $this->urlGenerator->linkToRouteAbsolute('attendance.quick_response.confirmResponse', [
+			'appointmentId' => $appointmentId,
+			'response' => $response,
+			'token' => $token,
+			'userId' => $userId,
+		]);
+	}
+
+	/**
 	 * Log a quick response attempt for security auditing.
 	 *
 	 * @param int $appointmentId The appointment ID
