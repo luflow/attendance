@@ -314,6 +314,11 @@ class Notifier implements INotifier {
 	/**
 	 * Add quick response action buttons to a notification.
 	 *
+	 * Uses TYPE_POST so the Nextcloud mobile app records the response directly
+	 * from the notification bar (like Talk inline actions) without opening a
+	 * browser. When a comment is required for a response type, that button is
+	 * omitted — the user must open the app to add their comment.
+	 *
 	 * @param INotification $notification The notification to add actions to
 	 * @param \OCP\IL10N $l The localization instance
 	 * @param int $appointmentId The appointment ID
@@ -327,25 +332,27 @@ class Notifier implements INotifier {
 	): void {
 		// Actions are added in reverse order because the frontend displays them reversed
 		// No action (added first, displays last/right)
-		$noAction = $notification->createAction();
-		$noAction->setLabel('no')
-			->setParsedLabel($l->t('No'))
-			->setLink(
-				$this->tokenService->generateQuickResponseUrl($userId, $appointmentId, 'no'),
-				IAction::TYPE_WEB
-			)
-			->setPrimary(false);
-		$notification->addParsedAction($noAction);
+		if (!$this->responsePolicyService->isCommentRequired('no')) {
+			$noAction = $notification->createAction();
+			$noAction->setLabel('no')
+				->setParsedLabel($l->t('No'))
+				->setLink(
+					$this->tokenService->generateDirectConfirmUrl($userId, $appointmentId, 'no'),
+					IAction::TYPE_POST
+				)
+				->setPrimary(false);
+			$notification->addParsedAction($noAction);
+		}
 
 		// Maybe action (added second, displays middle). Left out where the
 		// appointment does not offer it — the link would only ever 400.
-		if ($this->isMaybeOffered($appointmentId)) {
+		if ($this->isMaybeOffered($appointmentId) && !$this->responsePolicyService->isCommentRequired('maybe')) {
 			$maybeAction = $notification->createAction();
 			$maybeAction->setLabel('maybe')
 				->setParsedLabel($l->t('Maybe'))
 				->setLink(
-					$this->tokenService->generateQuickResponseUrl($userId, $appointmentId, 'maybe'),
-					IAction::TYPE_WEB
+					$this->tokenService->generateDirectConfirmUrl($userId, $appointmentId, 'maybe'),
+					IAction::TYPE_POST
 				)
 				->setPrimary(false);
 			$notification->addParsedAction($maybeAction);
@@ -356,8 +363,8 @@ class Notifier implements INotifier {
 		$yesAction->setLabel('yes')
 			->setParsedLabel($l->t('Yes'))
 			->setLink(
-				$this->tokenService->generateQuickResponseUrl($userId, $appointmentId, 'yes'),
-				IAction::TYPE_WEB
+				$this->tokenService->generateDirectConfirmUrl($userId, $appointmentId, 'yes'),
+				IAction::TYPE_POST
 			)
 			->setPrimary(false);
 		$notification->addParsedAction($yesAction);
