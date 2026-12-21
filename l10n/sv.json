@@ -1085,7 +1085,7 @@
     "URL copied to clipboard" : "URL:en har kopierats till urklipp",
     "Failed to copy URL" : "Det gick inte att kopiera URL:en",
     "Your changes have not been saved. Do you want to discard them?" : "Dina ändringar har inte sparats. Vill du kasta dem?",
-    "Discard changes" : "Ignorera ändringar",
+    "Discard changes" : "Kasta ändringar",
     "Keep editing" : "Fortsätt redigera",
     "Reason: {reason}" : "Orsak: {reason}",
     "Closed automatically on {when}" : "Stängdes automatiskt {when}",
