@@ -52,6 +52,7 @@ OC.L10N.register(
     "Invite guest" : "Покани гостин",
     "Language" : "Јазик",
     "Send" : "Прати",
+    "Show QR code" : "Прикажи QR-код",
     "Sign in" : "Најава",
     "Skip" : "Прескокни",
     "Try again" : "Обиди се повторно",

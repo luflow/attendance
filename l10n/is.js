@@ -51,6 +51,7 @@ OC.L10N.register(
     "Invite guest" : "Bjóða gesti",
     "Language" : "Tungumál",
     "Send" : "Senda",
+    "Show QR code" : "Sýna QR-kóða",
     "Sign in" : "Skrá inn",
     "Skip" : "Sleppa",
     "Try again" : "Reyndu aftur",

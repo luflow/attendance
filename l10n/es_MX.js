@@ -2,6 +2,8 @@ OC.L10N.register(
     "attendance",
     {
     "Someone" : "Alguien",
+    "Yes" : "Sí",
+    "No" : "No",
     "Maybe" : "Tal vez",
     "Others" : "Otros",
     "Cancelled" : "Cancelado",
@@ -47,6 +49,7 @@ OC.L10N.register(
     "Invite guest" : "Agregar Invitado",
     "Language" : "Idioma",
     "Send" : "Enviar",
+    "Show QR code" : "Mostrar código QR",
     "Sign in" : "Iniciar sesión",
     "Skip" : "Saltar",
     "Take photo" : "Tomar foto",
