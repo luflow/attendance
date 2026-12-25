@@ -174,6 +174,7 @@ OC.L10N.register(
     "Never" : "Nunca",
     "Guest" : "Invitado",
     "Permissions" : "Permisos",
+    "Website" : "Sitio web",
     "Privacy" : "Privacidad",
     "Settings saved" : "Ajustes guardados",
     "Failed to save settings" : "Fallo al guardar ajustes",

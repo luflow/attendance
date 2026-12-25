@@ -77,6 +77,7 @@ OC.L10N.register(
     "Statistics" : "Estadístiques",
     "Export" : "Exporta",
     "Loading …" : "S'està carregant ...",
+    "Date range" : "Interval de dates",
     "Select all" : "Selecciona-ho tot",
     "Deselect all" : "No seleccionis res",
     "Custom range" : "Interval personalitzat",

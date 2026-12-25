@@ -156,6 +156,7 @@ OC.L10N.register(
     "Insert link" : "Inserisci collegamento",
     "Dismiss" : "Rifiuta",
     "Move {name} up" : "Sposta {name} in alto",
+    "Move {name} down" : "Sposta {name} giù",
     "Rate the app" : "Valuta l'applicazione",
     "Comments" : "Commenti",
     "Welcome" : "Benvenuto",

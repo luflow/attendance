@@ -389,6 +389,7 @@ OC.L10N.register(
     "Never" : "Ποτέ",
     "Guest" : "Επισκέπτης",
     "Permissions" : "Δικαιώματα",
+    "Website" : "Ιστότοπος",
     "Mobile apps" : "Εφαρμογές για κινητά",
     "Privacy" : "Απόρρητο",
     "Let managers mark yes-responders as scheduled for an appointment. When off, no scheduling controls are shown anywhere." : "Επιτρέπει στους διαχειριστές να σημειώνουν όσους απάντησαν θετικά ως προγραμματισμένους για ένα ραντεβού. Όταν είναι απενεργοποιημένο, δεν εμφανίζονται στοιχεία ελέγχου προγραμματισμού πουθενά.",
