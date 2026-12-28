@@ -105,6 +105,7 @@ OC.L10N.register(
     "30 minutes before" : "30 minutas abans",
     "1 hour before" : "1 ora abans",
     "2 hours before" : "2 oras abans",
+    "Compact" : "Compact",
     "Year" : "Annada",
     "Custom" : "Personalizar",
     "Automatic" : "Automatic",

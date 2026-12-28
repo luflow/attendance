@@ -75,10 +75,12 @@ OC.L10N.register(
     "Website" : "Laman web",
     "Settings saved" : "Tetapan disimpan",
     "Open" : "Dibuka",
+    "or" : "or",
     "Notification" : "Pemberitahuan",
     "Confirm" : "Sahkan",
     "App Store" : "Gedung Aplikasi",
     "Search people" : "Cari orang",
+    "Compact" : "Compact",
     "Columns" : "Lajur",
     "Custom" : "Tersuai",
     "Manager" : "Pengurus"

@@ -62,6 +62,7 @@ OC.L10N.register(
     "Link copied" : "Veza kopirana",
     "Group by" : "Grupiši po",
     "Open" : "Otvoren",
+    "or" : "or",
     "Notification" : "Obavještenje",
     "Grouping" : "Grupisanje",
     "Compact" : "Kompaktno",

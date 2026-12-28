@@ -111,6 +111,7 @@ OC.L10N.register(
     "1 hour before" : "1 horon antaŭe",
     "2 hours before" : "2 horojn antaŭe",
     "Search people" : "Serĉi homojn",
+    "Compact" : "Compact",
     "Columns" : "Kolumnoj",
     "Custom" : "Propra",
     "App" : "Aplikaĵo",

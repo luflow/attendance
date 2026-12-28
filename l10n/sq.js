@@ -101,6 +101,7 @@ OC.L10N.register(
     "Group by" : "Grupo sipas",
     "Preview" : "Parapamje ",
     "Open" : "I hapur",
+    "or" : "or",
     "Category" : "Kategori",
     "Appointment updated" : "Takimi u përditësua",
     "Unsaved changes" : "Ndryshime të paruajtura",

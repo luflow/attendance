@@ -130,6 +130,7 @@ OC.L10N.register(
     "No users found" : "No users found",
     "Confirm" : "Confirm",
     "Search people" : "ხალხის ძებნა",
+    "Compact" : "Compact",
     "Period" : "Period",
     "Year" : "წელი",
     "Custom" : "Custom",

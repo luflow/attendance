@@ -146,6 +146,7 @@ OC.L10N.register(
     "2 hours before" : "2 hores enantes",
     "App Store" : "Tienda d'aplicaciones",
     "Search people" : "Buscar persones",
+    "Compact" : "Compact",
     "Columns" : "Columnes",
     "Period" : "Periodu",
     "Year" : "Añu",

@@ -147,6 +147,7 @@ OC.L10N.register(
     "30 minutes before" : "30 דקות לפני",
     "1 hour before" : "1 שעה לפני",
     "2 hours before" : "2 שעות לפני",
+    "Compact" : "Compact",
     "Columns" : "עמודות",
     "Year" : "שנה",
     "Custom" : "מותאם אישית",

@@ -86,6 +86,7 @@ OC.L10N.register(
     "Delete category" : "Slett kategori",
     "Preview" : "Førehandsvisning",
     "Open" : "Ope",
+    "or" : "or",
     "Category" : "Kategori",
     "Notification" : "Varsling",
     "Grouping" : "Gruppering",

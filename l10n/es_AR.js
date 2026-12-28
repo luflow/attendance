@@ -99,6 +99,7 @@ OC.L10N.register(
     "Group by" : "Agrupar por",
     "Preview" : "Vista previa",
     "Open" : "Abrir",
+    "or" : "or",
     "Category" : "Categoría",
     "Confirm" : "Confirmar",
     "15 minutes before" : "15 minutos antes",

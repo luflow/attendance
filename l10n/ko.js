@@ -288,6 +288,7 @@ OC.L10N.register(
     "Confirm response" : "응답을 확인하세요",
     "Export created: {filename}" : "내보내기가 생성되었습니다:{filename}",
     "Search people" : "사람 검색",
+    "Compact" : "Compact",
     "Columns" : "행",
     "Period" : "기간",
     "Year" : "년",

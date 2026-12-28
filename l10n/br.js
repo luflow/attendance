@@ -65,10 +65,12 @@ OC.L10N.register(
     "Link copied" : "Liamm eilet",
     "Preview" : "Ragwell",
     "Open" : "Digeriñ",
+    "or" : "or",
     "Notification" : "Kemennadenn",
     "Unsaved changes" : "Kemmoù n'int ket bet enrollet",
     "Confirm" : "Kadarnaat",
     "Search people" : "Klask tud",
+    "Compact" : "Compact",
     "Filter" : "Filtre",
     "Automatic" : "Otomatek"
 },

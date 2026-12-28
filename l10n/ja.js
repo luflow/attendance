@@ -180,6 +180,7 @@ OC.L10N.register(
     "Thank you for your response!" : "返答ありがとうございます！",
     "App Store" : "アプリストア",
     "Search people" : "人物を検索",
+    "Compact" : "Compact",
     "Columns" : "列",
     "Year" : "年",
     "Custom" : "カスタム",
