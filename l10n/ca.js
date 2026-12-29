@@ -160,6 +160,7 @@ OC.L10N.register(
     "Insert link" : "Insereix un enllaç",
     "Dismiss" : "Descarta",
     "Move {name} up" : "Mou {name} amunt",
+    "Move {name} down" : "Mou {name} avall",
     "Rate the app" : "Valoreu l'aplicació",
     "Comments" : "Comentaris",
     "Welcome" : "Benvingut",
