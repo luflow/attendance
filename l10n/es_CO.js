@@ -35,6 +35,7 @@ OC.L10N.register(
     "Sign in" : "Iniciar sesión",
     "Try again" : "Reintentar",
     "Export" : "Exportar",
+    "Loading …" : "Cargando …",
     "Select all" : "Seleccionar todo",
     "Deselect all" : "Deseleccionar todo",
     "Start date" : "Fecha de inicio",

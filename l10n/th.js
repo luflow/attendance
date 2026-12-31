@@ -547,7 +547,7 @@ OC.L10N.register(
     "_week_::_weeks_" : ["สัปดาห์"],
     "_month_::_months_" : ["เดือน"],
     "On day {day} of each month" : "ในวันที่ {day} ของทุกเดือน",
-    "On the {ordinal} {weekday} of each month" : "ใน{weekday}ที่ {ordinal} ของทุกเดือน",
+    "On the {ordinal} {weekday} of each month" : "ใน {weekday} ที่ {ordinal} ของทุกเดือน",
     "Select at least one day of the week." : "เลือกอย่างน้อยหนึ่งวันในสัปดาห์",
     "Please enter an occurrence count greater than 0." : "โปรดป้อนจำนวนครั้งที่มากกว่า 0",
     "Please select an end date for recurrence." : "โปรดเลือกวันสิ้นสุดของการเกิดซ้ำ",

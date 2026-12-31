@@ -112,6 +112,7 @@ OC.L10N.register(
     "Done" : "完成",
     "Edit profile" : "編輯個人檔案",
     "Email" : "電子郵件",
+    "For you" : "適用於您",
     "Groups (required)" : "群組（必填）",
     "Invite" : "邀請",
     "Invite guest" : "邀請訪客",
