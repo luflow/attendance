@@ -188,6 +188,7 @@ OC.L10N.register(
     "Save" : "儲存",
     "License" : "授權條款",
     "All users" : "所有使用者",
+    "Nobody" : "沒有人",
     "Select groups …" : "選取群組……",
     "Reopen inquiry" : "重新開啟調查",
     "Close inquiry" : "關閉調查",

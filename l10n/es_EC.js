@@ -66,6 +66,7 @@ OC.L10N.register(
     "Load more" : "Cargar más",
     "Statistics" : "Estadísticas",
     "Export" : "Exportar",
+    "Loading …" : "Cargando …",
     "Select all" : "Seleccionar todo",
     "Deselect all" : "Deseleccionar todo",
     "Start date" : "Fecha de inicio",
