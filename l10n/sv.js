@@ -26,7 +26,7 @@ OC.L10N.register(
     "%1$s answered %2$s for %3$s on \"%4$s\"" : "%1$s svarade %2$s för %3$s i ”%4$s”",
     "%1$s answered %2$s on \"%3$s\"" : "%1$s svarade %2$s för \"%3$s\"",
     "Yes" : "Ja",
-    "No" : "Enkätens inställningar har uppdaterats. Kontrollera dina stödmarkeringar.",
+    "No" : "Nej",
     "Maybe" : "Kanske",
     "Attendance" : "Närvaro",
     "An appointment was cancelled" : "Ett tillfälle ställdes in",

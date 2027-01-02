@@ -452,7 +452,7 @@
     "Close inquiry" : "關閉查詢",
     "Reactivate appointment" : "重新啟用預約",
     "Cancel appointment" : "取消預約",
-    "Link copied to clipboard" : "已複製連結至剪貼板",
+    "Link copied to clipboard" : "已複製連結至剪貼簿",
     "_{count} reminder sent_::_{count} reminders sent_" : ["已發送 {count} 個提醒"],
     "Failed to send reminders" : "發送提醒失敗",
     "Responses" : "回應",
